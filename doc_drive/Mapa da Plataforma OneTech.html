@@ -1,0 +1,342 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Mapa da Plataforma OneTech</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: documento técnico para o time de desenvolvimento
+   IDEA mapa mental de produto: raiz, três ramos (telas, módulos, núcleo) e folhas clicáveis que levam à especificação
+   PICTURE árvore em SVG de largura total, com cores de módulo do protótipo; no celular vira árvore indentada
+   COLOUR branco, tinta azul-marinho #0c1a36, azul OneTech #14306b lidera, dourado #a8743a marca a fase 1
+   TYPE Figtree 800 + Figtree, a mesma do protótipo
+   LAYOUT título e números no topo, mapa logo abaixo, depois seções de especificação em grade */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1428);--panel:light-dark(#ffffff,#101d36);--soft:light-dark(#f3f5f9,#152440);--line:light-dark(#dfe4ec,#26385a);--ink:light-dark(#0c1a36,#eaeef5);--mute:light-dark(#5b6472,#9aa3b2);--navy:light-dark(#14306b,#8fb0ea);--navyf:light-dark(#14306b,#1c3366);--gold:light-dark(#a8743a,#d6a56b);--gold-soft:light-dark(#f7efe4,#33281a);--hi:light-dark(#e9eef8,#1a2744)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--navy)}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--navyf);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 32px)}
+.top .row{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;max-width:16ch}
+.lead{margin:0;max-width:60ch;color:#cfd7e6}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:4px 22px;flex:1 1 420px;max-width:620px}
+.nums div{border-left:2px solid #d6a56b;padding-left:10px}
+.nums b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;font-weight:800}
+.nums span{font-size:13px;color:#cfd7e6}
+.mapband{padding-block:20px 8px}
+.maphead{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.maphead p{margin:0;color:var(--mute);font-size:14px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.fig{position:relative}
+.fig svg{display:block;width:100%}
+.fig svg text{paint-order:stroke;stroke:var(--bg);stroke-width:0}
+.node{cursor:pointer}
+.node:hover rect.b,.node:focus rect.b{stroke:var(--gold);stroke-width:2}
+.node:focus{outline:none}
+.tree{display:none;list-style:none;margin:8px 0 0;padding:0}
+.tree ul{list-style:none;margin:0 0 12px 12px;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.tree .root{display:block;background:var(--navyf);color:#fff;border-radius:12px;padding:12px 14px;font-weight:800;margin-bottom:12px}
+.tree .br{display:block;font-weight:800;font-size:17px;margin:4px 0 6px}
+.tree li li a{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--panel);position:relative}
+.tree li li a::before{content:"";position:absolute;left:-16px;top:50%;width:14px;border-top:2px solid var(--line)}
+.tree small{color:var(--mute);font-size:13px;white-space:nowrap}
+@media(max-width:819px){.fig{display:none}.tree{display:block}}
+h2{font-size:clamp(24px,2.6vw,30px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
+.sub{color:var(--mute);margin:0 0 18px;max-width:75ch}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;scroll-margin-top:16px;transition:box-shadow .3s}
+.card.flash{box-shadow:0 0 0 3px var(--gold)}
+.card h3{margin:0 0 4px;font-size:19px;letter-spacing:-.01em;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.card ul{margin:0;padding-left:18px;font-size:15px}
+.card li{margin-bottom:4px}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:1px 9px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.tag.f1{background:var(--gold-soft);color:var(--gold)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.who{margin-top:10px;font-size:13px;color:var(--mute)}
+.alt{background:var(--soft)}
+.route{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;position:relative;margin-bottom:6px}
+.route::before{content:"";position:absolute;left:4%;right:4%;top:21px;height:6px;border-radius:3px;background:var(--navy)}
+.st{position:relative;text-align:center}
+.st .c{width:48px;height:48px;margin:0 auto 8px;border-radius:50%;background:var(--bg);border:5px solid var(--navy);display:grid;place-items:center;font-weight:800}
+.st.x .c{border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
+.st b{display:block;font-size:15px}
+.st p{margin:2px 0 0;font-size:13px;color:var(--mute);line-height:1.35;text-align:left}
+@media(max-width:899px){.route{grid-template-columns:minmax(0,1fr);gap:12px}.route::before{left:21px;right:auto;top:20px;bottom:20px;width:6px;height:auto}.st{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;text-align:left}.st .c{margin:0}}
+.mods{display:grid;gap:14px}
+.mod{border-left:5px solid var(--c)}
+.mod .meta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14px;color:var(--mute);margin-bottom:8px}
+.abar{display:flex;height:8px;border-radius:4px;overflow:hidden;width:160px;background:var(--soft)}
+summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:15px;padding:4px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+th{text-align:left;font-weight:700;color:var(--mute);font-size:13px;border-bottom:1px solid var(--line);padding:7px 8px}
+td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+.nw{white-space:nowrap}
+.a{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:0 7px}
+.aA{background:#e3f5ec;color:#00703f}.aM{background:#fdf3dd;color:#8a5a00}.aB{background:#eef0f4;color:#5b6472}
+:root[data-theme=dark] .aA,:root[data-theme=dark] .aM,:root[data-theme=dark] .aB{filter:brightness(.85)}
+.mx td,.mx th{text-align:center}.mx td:first-child,.mx th:first-child{text-align:left}
+.mx .full{color:var(--navy);font-size:18px}.mx .part{color:var(--gold);font-size:18px}.mx .none{color:var(--line);font-size:18px}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13px;overflow-x:auto;line-height:1.45}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+.foot{font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12px;flex:none}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+
+<header class="band top"><div class="wrap row">
+  <div><h1>Estrutura do Portal Contábil OneTech</h1>
+  <p class="lead">Mapa mental extraído do protótipo navegável, para orientar o time de desenvolvimento: o que existe em cada tela, quais módulos e rotinas a plataforma cobre e quais serviços de núcleo tudo isso pressupõe.</p></div>
+  <div class="nums" id="nums"></div>
+</div></header>
+
+<section class="band mapband"><div class="wrap">
+  <div class="maphead"><p>Clique numa folha para abrir a especificação dela.</p>
+  <div class="leg"><span><i style="background:var(--navy)"></i>Telas do portal</span><span><i style="background:var(--gold)"></i>Fase 1 do roadmap</span><span><i style="background:var(--mute)"></i>Núcleo inferido das telas</span></div></div>
+  <div class="fig" id="fig"></div>
+  <ul class="tree" id="tree"></ul>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Telas do portal</h2>
+  <p class="sub">Sete telas no protótipo, contando a tela de módulo, que é um modelo único para os sete módulos; o Fluxo DAS tem seção própria logo abaixo. Todas respeitam o escritório (tenant) e o perfil selecionados no topo: a navegação, a lista de clientes e os módulos visíveis mudam com o perfil.</p>
+  <div class="grid" id="telas"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Fluxo de referência: DAS ponta a ponta</h2>
+  <p class="sub">É o MVP sugerido e o modelo para as demais rotinas de automação alta: o sistema executa as sete etapas e a equipe só entra quando há exceção. No protótipo, cliente Vértice Tecnologia, Simples Nacional, competência 11/2026.</p>
+  <div class="route" id="route"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Módulos por atividade</h2>
+  <p class="sub">Sete módulos e 92 rotinas, cada uma com periodicidade, prazo, regimes atendidos, nível de automação e órgãos envolvidos. O escritório ativa ou desativa rotinas por módulo, e o filtro da tela usa regime, periodicidade, automação e busca.</p>
+  <div class="mods" id="mods"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Núcleo da plataforma</h2>
+  <p class="sub">Serviços compartilhados que o protótipo pressupõe mas não mostra como tela. São a base técnica a construir antes ou junto do primeiro módulo.</p>
+  <div class="grid" id="nucleo"></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div class="card" id="perfis"><h3>Perfis e permissões</h3><p>Matriz da tela de Segurança e LGPD. Acesso por área, além do recorte por carteira e do mascaramento de dados pessoais.</p><div class="scroll" id="mx"></div>
+  <p class="who">● total · ◐ parcial · ○ sem acesso. No protótipo dá para simular três perfis: sócio-administrador (tudo), analista fiscal (Fiscal e Atendimento, só a carteira B, dados mascarados) e analista de DP (só DP, só clientes com empregados).</p></div>
+  <div class="card" id="conectores"><h3>Conectores</h3><p>Tela de Configurações. Credenciais em cofre por cliente; salvar e testar conexão entram na auditoria.</p><div class="scroll" id="cx"></div></div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+  <div class="card"><h3>Legenda</h3><ul>
+   <li><b>Regimes:</b> MEI, SN (Simples Nacional), LP (Lucro Presumido), LR (Lucro Real).</li>
+   <li><span class="a aA">Alta</span> o sistema executa e o humano revisa só exceções.</li>
+   <li><span class="a aM">Média</span> o sistema prepara e o humano decide.</li>
+   <li><span class="a aB">Baixa</span> trabalho analítico ou presencial; o sistema organiza.</li>
+   <li><b>Fases:</b> 1 Fiscal, Atendimento, Gestão do escritório. 2 Contábil, DP. 3 Societário, Financeiro e BPO.</li></ul></div>
+  <div class="card"><h3>Versão em texto (Mermaid)</h3><p>Para colar em README, wiki ou ferramenta de diagramas que aceite Mermaid.</p>
+   <details><summary>Mostrar código do mapa</summary><pre id="mmd"></pre></details></div>
+</div></section>
+
+<footer class="band"><div class="wrap foot">Fonte: protótipo Portal Contábil OneTech (portal-contabil.html) e Mapa de atividades do escritório contábil. Dados de clientes do protótipo são fictícios. O ramo Núcleo é uma leitura de engenharia, não uma tela do protótipo.</div></footer>
+
+<script>
+{
+const MODS=[
+ {id:'fiscal',nome:'Fiscal',cor:'#2f63c4',fase:'Fase 1',desc:'Maior volume e maior ganho com automação: parte de XML e termina em guias e arquivos com layout oficial.',r:`Apuração e emissão do DAS (PGDAS-D)|mensal|Dia 20|SN|A|PGDAS-D
+Captura e manifestação de documentos fiscais|continua|Diária|MEI SN LP LR|A|SEFAZ (DF-e), ADN NFS-e
+Escrituração de entradas e saídas|mensal|Mensal|SN LP LR|A|Sistema fiscal
+Revisão tributária do cadastro de produtos|evento|Sob demanda|SN LP LR|M|TIPI, convênios ICMS
+DAS-MEI e controle do limite de R$ 81 mil|mensal|Dia 20|MEI|A|PGMEI
+DASN-SIMEI|anual|31/mai|MEI|A|Portal do Simples
+DEFIS|anual|31/mar|SN|M|Portal do Simples
+DeSTDA (ICMS-ST, DIFAL e antecipação)|mensal|Dia 28|SN|A|SEFAZ (SEDIF-SN)
+Apuração de ICMS, ICMS-ST e DIFAL|mensal|Conforme UF|LP LR|A|SEFAZ de cada UF
+Apuração de IPI|mensal|Mensal|LP LR|A|RFB
+Apuração de ISS próprio e retido|mensal|Conforme município|SN LP LR|A|Prefeituras
+Apuração de PIS e Cofins|mensal|Mensal|LP LR|M|RFB
+Apuração de IRPJ e CSLL|trimestral|Trimestral ou estimativa|LP LR|M|RFB
+Retenções na fonte (CSRF, IRRF, INSS)|mensal|Mensal|SN LP LR|A|EFD-Reinf
+EFD-Reinf|mensal|Dia 15|SN LP LR|A|RFB
+DCTFWeb e MIT|mensal|Dia 15|SN LP LR|A|RFB
+EFD ICMS/IPI (SPED Fiscal)|mensal|Mensal|LP LR|A|SEFAZ e RFB
+EFD-Contribuições|mensal|10º dia útil do 2º mês|LP LR|A|RFB
+Declarações estaduais e municipais (GIA, DES, DMS)|mensal|Conforme UF e município|SN LP LR|M|SEFAZ, prefeituras
+Declarações setoriais (DIMOB, DMED, DOI)|anual|Conforme atividade|SN LP LR|M|RFB
+Monitoramento de malha e caixas postais|continua|Semanal|MEI SN LP LR|A|e-CAC, DTE, DET
+Conciliação fiscal (emitidas x declaradas)|mensal|Mensal|MEI SN LP LR|A|Interno
+Planejamento tributário e escolha de regime|anual|Janeiro|MEI SN LP LR|M|Portal do Simples
+Classificação de IBS e CBS (reforma tributária)|continua|Por documento|SN LP LR|M|RFB, Comitê Gestor do IBS`},
+ {id:'contabil',nome:'Contábil',cor:'#00a05a',fase:'Fase 2',desc:'Consome o que os outros módulos produzem e fecha o mês. A automação vem da integração com Fiscal, DP e extratos.',r:`Integração fiscal e folha na contabilidade|mensal|Mensal|SN LP LR|A|Interno
+Importação e classificação de extratos|continua|Diária ou mensal|SN LP LR|A|Bancos, Open Finance
+Conciliação bancária e patrimonial|mensal|Mensal|SN LP LR|A|Interno
+Provisões (férias, 13º, encargos)|mensal|Mensal|SN LP LR|A|Interno
+Ativo imobilizado e depreciação|mensal|Mensal|SN LP LR|A|Interno
+Controle de estoque e CMV|mensal|Mensal ou inventário|LP LR|M|Interno
+Fechamento mensal e balancete|mensal|Mensal|SN LP LR|M|Interno
+LALUR e LACS|trimestral|Trimestral ou anual|LR|M|RFB (ECF)
+Demonstrações contábeis|anual|Anual|SN LP LR|M|CRC
+ECD (SPED Contábil)|anual|Último dia útil de junho|LP LR|A|RFB (SPED)
+ECF|anual|Último dia útil de julho|LP LR|A|RFB (SPED)
+Distribuição de lucros e IRRF sobre dividendos|mensal|Mensal por sócio|SN LP LR|M|RFB
+Relatórios gerenciais e indicadores|mensal|Mensal|MEI SN LP LR|A|Portal do cliente
+DECORE e declarações de faturamento|evento|Sob demanda|MEI SN LP LR|M|CRC`},
+ {id:'dp',nome:'Departamento Pessoal',cor:'#e89a00',fase:'Fase 2',desc:'Mais eventos e prazos curtos. Tudo passa pelo eSocial, que alimenta a DCTFWeb e o FGTS Digital.',r:`Admissão de empregados|evento|Até o dia anterior ao início|MEI SN LP LR|A|eSocial
+Coleta de variáveis da folha|mensal|Mensal|MEI SN LP LR|M|Portal do cliente, ponto
+Cálculo da folha de pagamento|mensal|Mensal|MEI SN LP LR|A|eSocial
+Pró-labore dos sócios|mensal|Mensal|SN LP LR|A|eSocial
+Fechamento da folha no eSocial (S-1299)|mensal|Dia 15|MEI SN LP LR|A|eSocial
+Encargos: INSS e IRRF (DARF da DCTFWeb)|mensal|Dia 20|SN LP LR|A|DCTFWeb
+FGTS Digital (GFD via Pix)|mensal|Dia 20|MEI SN LP LR|A|FGTS Digital
+Férias|evento|Aviso 30 dias antes|MEI SN LP LR|A|eSocial
+13º salário|anual|30/nov e 20/dez|MEI SN LP LR|A|eSocial
+Rescisão|evento|Pagamento em até 10 dias|MEI SN LP LR|A|eSocial, FGTS Digital
+Afastamentos e retornos|evento|Sob demanda|MEI SN LP LR|M|eSocial, INSS
+Saúde e segurança do trabalho (SST)|evento|Sob demanda|MEI SN LP LR|M|eSocial
+Benefícios e consignado|mensal|Mensal|MEI SN LP LR|M|eSocial, operadoras
+Convenção coletiva e reajustes|anual|Anual ou por evento|MEI SN LP LR|M|Sindicatos
+Pagamentos a autônomos (RPA)|evento|Sob demanda|MEI SN LP LR|A|eSocial
+Informe de rendimentos|anual|Fevereiro|MEI SN LP LR|A|eSocial
+Fiscalizações trabalhistas|evento|Sob demanda|MEI SN LP LR|B|DET`},
+ {id:'societario',nome:'Societário e Legalização',cor:'#e6261f',fase:'Fase 3',desc:'Menos volume e mais etapas em órgãos diferentes. O ganho é orquestrar o processo e vigiar vencimentos.',r:`Abertura de empresa|evento|Sob demanda|MEI SN LP LR|M|REDESIM, Junta Comercial
+Formalização e baixa de MEI|evento|Sob demanda|MEI|A|Portal do Empreendedor
+Alteração contratual|evento|Sob demanda|MEI SN LP LR|M|Junta, RFB, SEFAZ, prefeitura
+Transformação e desenquadramento de MEI|evento|Sob demanda|MEI SN|M|Junta, RFB
+Baixa de empresa|evento|Sob demanda|MEI SN LP LR|M|REDESIM
+Licenças e alvarás|anual|Anual ou por evento|MEI SN LP LR|B|Prefeitura, Bombeiros, Vigilância
+Opção e exclusão do Simples Nacional|anual|Último dia útil de janeiro|SN LP|M|Portal do Simples
+Certidões (CND, CRF, CNDT, estadual, municipal)|continua|Monitoramento semanal|MEI SN LP LR|A|RFB, PGFN, Caixa, TST
+Parcelamentos e transações tributárias|mensal|Parcelas mensais|MEI SN LP LR|M|e-CAC, Regularize
+Certificados digitais e procurações|anual|Renovação anual|MEI SN LP LR|A|ACs, e-CAC
+Livros e atas|anual|Até 30/abr|LP LR|M|Junta Comercial
+Registro de marca e cadastros especiais|evento|Sob demanda|MEI SN LP LR|B|INPI, conselhos, ANVISA`},
+ {id:'bpo',nome:'Financeiro e BPO',cor:'#0f8b8d',fase:'Fase 3',desc:'Principal fonte de receita adicional. Quando o escritório opera o financeiro, a contabilidade nasce conciliada.',r:`Contas a pagar (agendamento e aprovação)|continua|Diária|MEI SN LP LR|A|Bancos (API, CNAB), DDA
+Contas a receber e cobrança|continua|Diária|MEI SN LP LR|A|Bancos, Pix
+Emissão de notas fiscais pelo cliente|evento|Sob demanda|MEI SN LP LR|A|SEFAZ, emissor nacional NFS-e
+Conciliação financeira|continua|Diária|MEI SN LP LR|A|Bancos, adquirentes
+Fluxo de caixa e projeção|mensal|Semanal ou mensal|MEI SN LP LR|A|Portal do cliente
+Pagamento de folha e tributos|mensal|Mensal|MEI SN LP LR|A|Bancos
+Orçamento e análise de resultado|mensal|Mensal|SN LP LR|M|Interno
+Gestão de contratos recorrentes|mensal|Mensal|MEI SN LP LR|A|Interno`},
+ {id:'atendimento',nome:'Atendimento e Relacionamento',cor:'#d6127e',fase:'Fase 1',desc:'Onde o escritório perde mais horas sem cobrar. Portal com coleta estruturada e assistente com dados do próprio cliente.',r:`Onboarding de cliente|evento|Sob demanda|MEI SN LP LR|M|Interno, e-CAC
+Coleta de documentos com leitura por IA|mensal|Mensal|MEI SN LP LR|A|Portal, WhatsApp
+Envio de guias e relatórios|mensal|Mensal|MEI SN LP LR|A|Portal, e-mail, WhatsApp
+Chamados e dúvidas (assistente com IA)|continua|Diária|MEI SN LP LR|M|Portal, WhatsApp
+Avisos de prazos, pendências e mudanças legais|evento|Sob demanda|MEI SN LP LR|A|Portal, e-mail
+IRPF dos sócios e pessoas físicas|anual|Março a maio|MEI SN LP LR|M|RFB (PGD IRPF)
+Pesquisa de satisfação e retenção|trimestral|Trimestral|MEI SN LP LR|A|Interno`},
+ {id:'gestao',nome:'Gestão do Escritório',cor:'#5b6472',fase:'Fase 1',desc:'O que o dono do escritório usa para saber se cada cliente dá lucro e se nenhum prazo vai estourar.',r:`Calendário de obrigações e controle de prazos|continua|Diária|MEI SN LP LR|A|Interno
+Distribuição de carteira e fluxo de tarefas|mensal|Mensal|MEI SN LP LR|M|Interno
+Contratos e honorários|mensal|Mensal|MEI SN LP LR|A|Bancos (cobrança)
+Rentabilidade por cliente|mensal|Mensal|MEI SN LP LR|A|Interno
+Produtividade e qualidade da equipe|mensal|Mensal|MEI SN LP LR|A|Interno
+Controle de multas e responsabilidade|evento|Sob demanda|MEI SN LP LR|M|Interno
+Cofre de certificados e acessos|continua|Contínua|MEI SN LP LR|A|Interno
+LGPD e segurança da informação|continua|Contínua|MEI SN LP LR|M|Interno
+Base de conhecimento e atualização legislativa|continua|Semanal|MEI SN LP LR|M|Interno
+Comercial do escritório (propostas)|evento|Sob demanda|MEI SN LP LR|M|Interno`}
+];
+MODS.forEach(m=>{m.rot=m.r.split('\n').map(l=>{const[n,p,pz,rg,a,o]=l.split('|');return{n,p,pz,rg,a,o}})});
+const $=s=>document.getElementById(s);
+const PER={mensal:'Mensal',trimestral:'Trimestral',anual:'Anual',evento:'Por evento',continua:'Contínua'};
+const AUT={A:'Alta',M:'Média',B:'Baixa'};
+const CURTO={fiscal:'Fiscal',contabil:'Contábil',dp:'Departamento Pessoal',societario:'Societário',bpo:'Financeiro e BPO',atendimento:'Atendimento',gestao:'Gestão do escritório'};
+const ORDEM=['fiscal','atendimento','gestao','contabil','dp','societario','bpo'];
+const mods=ORDEM.map(id=>MODS.find(m=>m.id===id));
+const TELAS=[
+ {id:'painel',n:'Painel',s:'KPIs, prazos e alertas',p:'Primeira tela. Mostra como está o mês do escritório e o que pede decisão.',f:['Cinco indicadores: obrigações do mês, entregues, executadas sem intervenção, exceções para revisar e em risco de atraso (prazo em até 5 dias)','Linha de prazos até o fim do mês: uma estação por dia, tamanho pelo número de clientes, cor pelo módulo','Andamento por módulo em quatro estados: entregue, em execução, aguardando cliente, atrasado','Alertas que pedem decisão: divergência de SPED, sublimite do Simples, certificados vencendo, CND com pendência, caixas postais'],who:'Todos os perfis, com dados recortados pelo perfil'},
+ {id:'clientes',n:'Clientes',s:'Carteira e gaveta do cliente',p:'Cada cliente é um espaço isolado dentro do escritório.',f:['Lista com busca por nome ou CNPJ e filtro por regime (MEI, SN, LP, LR)','Colunas: CNPJ, regime, carteira, responsável, empregados, termo LGPD e situação','Novo cliente: o onboarding gera o calendário de obrigações a partir de regime, CNAE, UF e município','Gaveta do cliente: cadastro, módulos contratados, certificado A1 com vencimento, procuração e-CAC','Dados pessoais: CPF mascarado, botão Revelar que grava na auditoria, base legal, termo de tratamento e consentimento para IA','Obrigações do mês daquele cliente'],who:'Todos os perfis; analistas veem só a própria carteira e dados mascarados'},
+ {id:'agenda',n:'Agenda de prazos',s:'Calendário e avisos',p:'Calendário único de obrigações com as regras de aviso antecipado.',f:['Calendário mensal com as obrigações coloridas por módulo, já ajustadas para fim de semana e feriado','Detalhe do dia: obrigação, número de clientes, percentual pronto e observações de antecipação','Prévia do aviso que o cliente recebe pelo WhatsApp','Regras de notificação por obrigação (D-30 a D-1): equipe interna, cliente, escalonamento ao sócio e canais e-mail ou WhatsApp, ajustáveis por cliente'],who:'Todos os perfis, filtrado pelos módulos do perfil'},
+ {id:'das',n:'Fluxo DAS',s:'MVP ponta a ponta',href:'t-das'},
+ {id:'modulo',n:'Tela de módulo',s:'Modelo único para os 7',p:'A mesma tela serve aos sete módulos, mudando só os dados.',f:['Cabeçalho com fase, descrição e três números: rotinas, percentual com automação alta e rotinas ativas no escritório','Filtros por regime, periodicidade, nível de automação e busca por nome','Tabela de rotinas: periodicidade e prazo, regimes, automação, órgãos e sistemas','Chave Ativa por rotina, por escritório, com registro na auditoria','Atalho da rotina do DAS para o fluxo ponta a ponta'],who:'Cada perfil vê só os módulos liberados para ele'},
+ {id:'seguranca',n:'Segurança e LGPD',s:'Isolamento, perfis, auditoria',p:'Área de administração, visível só para o sócio-administrador.',f:['Isolamento em três camadas: escritório, carteira e cliente','Controles ativos: MFA, SSO (Google Workspace ou Microsoft Entra), cofre de certificados, mascaramento, AES-256 e TLS 1.3, retenção e descarte automáticos, restrição por IP e horário','Direitos dos titulares: pedidos de acesso, correção e exclusão com prazo e status','Matriz de perfis e permissões','Trilha de auditoria das últimas ações'],who:'Só sócio-administrador'},
+ {id:'config',n:'Configurações e conectores',s:'Seis integrações',p:'Área de administração para ligar a plataforma aos órgãos e aos sistemas do cliente.',f:['Lista de conectores com status (ok ou atenção)','Formulário por conector, com escopo por cliente quando a credencial é dele','Salvar e Testar conexão, com log passo a passo do teste','Toda alteração e todo teste entram na trilha de auditoria'],who:'Só sócio-administrador'}
+];
+const NUC=[
+ {id:'tenant',n:'Multi-tenant',s:'Escritório, carteira, cliente',f:['Escritório é o tenant: banco lógico, chave de criptografia (KMS) e subdomínio próprios','Carteira agrupa clientes por equipe, por exemplo Comércio, Serviços, Indústria','Cliente (CNPJ) isola documentos, certificados, conectores e tokens','Plano por escritório (Starter, Business, Enterprise) e número de usuários'],ev:'seletor de escritório, Clientes, Segurança'},
+ {id:'rbac',n:'Perfis e permissões',s:'Área, carteira, máscara',f:['Perfil define telas, módulos e áreas de dados acessíveis','Recorte por carteira ou por critério, como só clientes com empregados','Mascaramento de CPF e salários; revelar exige justificativa e vai para a auditoria','MFA obrigatório, SSO e restrição opcional por IP e horário'],ev:'seletor de perfil, gaveta do cliente, Segurança'},
+ {id:'auditoria',n:'Trilha de auditoria',s:'Quem, o quê, quando',f:['Registra login, visualizações, revelação de dado pessoal, downloads, execução de fluxos, ativação de rotinas, alteração e teste de conector','Registra também os acessos negados, como tentativa fora da carteira','Campos: data e hora, usuário, perfil, ação, objeto, resultado e IP'],ev:'Segurança e LGPD'},
+ {id:'prazos',n:'Motor de prazos',s:'Calendário por cliente',f:['Gera as obrigações do cliente a partir de regime, CNAE, UF e município','Prazos federais prontos; estaduais e municipais em base parametrizável','Antecipa ou prorroga por fim de semana e feriado conforme a regra de cada obrigação','Regras tributárias versionadas por vigência, prontas para a transição IBS e CBS até 2033'],ev:'Agenda, Painel, gaveta do cliente'},
+ {id:'tarefas',n:'Tarefas e exceções',s:'Modelo comum de execução',f:['Cada rotina ativa vira tarefa por cliente e competência, com estado entregue, em execução, aguardando cliente ou atrasado','Exceção vai para uma fila de revisão com ações, como confirmar ou pedir ao cliente','Mede percentual sem intervenção, exceções, risco de atraso, tempo de máquina e tempo humano'],ev:'Painel, Fluxo DAS, telas de módulo'},
+ {id:'docs',n:'Hub de documentos',s:'XML, extratos, anexos',f:['Captura diária de NF-e, NFC-e e CT-e (SEFAZ DF-e) e NFS-e (Ambiente de Dados Nacional)','Descarta duplicados e controla canceladas e sequência numérica','Recebe documentos do cliente pelo portal e WhatsApp, com leitura por IA se houver consentimento','Retenção e descarte automáticos por tipo de documento'],ev:'Fluxo DAS, Conectores, Atendimento'},
+ {id:'notif',n:'Notificações',s:'E-mail e WhatsApp',f:['Regras D-x por obrigação para equipe, cliente e escalonamento ao sócio','Canais: SMTP do escritório e WhatsApp Business com modelos aprovados pela Meta','Guarda envio e confirmação de leitura'],ev:'Agenda, Fluxo DAS, Conectores'},
+ {id:'cofre',n:'Cofre de credenciais',s:'Certificados e chaves',f:['Certificados A1 usados pelo servidor, sem download para a máquina do analista','Vencimentos com alertas em D-30, D-15 e D-5','Procurações e-CAC, chaves de API e de IA do cliente, senhas e tokens de conectores'],ev:'gaveta do cliente, Conectores, Segurança'}
+];
+const STN=[['Captura','SEFAZ DF-e e ADN NFS-e com o A1 do cofre, todo dia às 06:00.'],['Validação','Canceladas, denegadas, duplicadas, fora do período e lacunas de numeração. Exceção para revisão: confirmar ou pedir ao cliente pelo WhatsApp.',1],['Segregação','Receita por anexo e natureza, marcando ISS retido, monofásico e ICMS-ST.'],['Alíquota','RBT12, folha de 12 meses e Fator R (28% ou mais vai ao Anexo III). Calcula a alíquota efetiva.'],['Limites','Sublimite de R$ 3,6 mi e teto de R$ 4,8 mi. Alerta ao responsável em 80% e ao sócio em 90%.'],['PGDAS-D','Declaração, valor do DAS, recibo, vencimento ajustado e memória de cálculo.'],['Entrega','Envio por WhatsApp e e-mail, confirmação de leitura e baixa da tarefa.']];
+const PERF=[['Sócio-administrador','●●●●●●'],['Analista fiscal','●◐○◐○○'],['Analista de DP','○◐●◐○○'],['Analista contábil','◐●◐◐○○'],['Cliente (portal)','◐◐◐●○○'],['Auditor externo','◐◐○○●○']];
+const CONN=[['SEFAZ e NFS-e','Busca de notas','Certificado A1, UF, tipos de documento'],['API do sistema do cliente','ERP, PDV, ponto','REST, SFTP ou webhook; OAuth 2.0 ou chave; um por cliente'],['IA do cliente','Documentos, extratos, assistente, relatórios','Provedor, modelo, chave e teto mensal pagos pelo cliente; exige consentimento'],['E-mail (SMTP)','Notificações','Servidor, porta, usuário, remetente'],['WhatsApp Business','Avisos e coleta','Meta Cloud ou parceiro, número, conta, modelos aprovados'],['e-CAC e eSocial','Procurações e caixas postais','Procuração ou A1 do cliente; varredura diária ou semanal']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const total=MODS.reduce((s,m)=>s+m.rot.length,0),altas=MODS.reduce((s,m)=>s+m.rot.filter(r=>r.a==='A').length,0);
+const BR=[
+ {id:'telas',n:'Telas do portal',fill:'#14306b',kids:TELAS.map(t=>({id:t.href||'t-'+t.id,n:t.n,s:t.s,c:'var(--navy)'}))},
+ {id:'mods',n:'Módulos por atividade',fill:'#8a5e2c',kids:mods.map(m=>({id:'m-'+m.id,n:CURTO[m.id],s:m.fase+' · '+m.rot.length+' rotinas',c:m.cor,f1:m.fase==='Fase 1'}))},
+ {id:'nuc',n:'Núcleo da plataforma',fill:'#4d5666',kids:NUC.map(x=>({id:'n-'+x.id,n:x.n,s:x.s,c:'var(--mute)'}))}
+];
+
+$('nums').innerHTML=[[TELAS.length,'telas'],[MODS.length,'módulos'],[total,'rotinas'],[Math.round(altas/total*100)+'%','com automação alta'],[CONN.length,'conectores'],[PERF.length,'perfis de acesso']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+
+function go(id){const el=$(id);if(!el)return;el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});if(el.classList.contains('card')){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}const d=el.querySelector('details');if(d)d.open=true}
+
+/* mapa em SVG */
+const fig=$('fig');
+function draw(){
+ const W=fig.clientWidth;if(W<10)return;
+ const gap=28,cw=(W-gap*2)/3,ry=6,rh=70,rw=Math.min(360,W*.36),by=120,bh=50,ly=204,step=58,lh=48,ind=30;
+ const maxk=Math.max(...BR.map(b=>b.kids.length)),H=ly+maxk*step+4;
+ let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Mapa mental da plataforma">`;
+ s+=`<g><rect x="${W/2-rw/2}" y="${ry}" width="${rw}" height="${rh}" rx="16" fill="#14306b"/><text x="${W/2}" y="${ry+31}" text-anchor="middle" fill="#fff" font-size="19" font-weight="800">Portal Contábil OneTech</text><text x="${W/2}" y="${ry+53}" text-anchor="middle" fill="#d6a56b" font-size="14" font-weight="600">SaaS para escritórios de contabilidade</text></g>`;
+ BR.forEach((b,i)=>{
+  const x=i*(cw+gap),cx=x+cw/2,sx=x+14;
+  s+=`<path d="M${W/2} ${ry+rh} C${W/2} ${by-14},${cx} ${ry+rh+14},${cx} ${by}" fill="none" stroke="${b.fill}" stroke-width="4" stroke-linecap="round"/>`;
+  s+=`<rect x="${x}" y="${by}" width="${cw}" height="${bh}" rx="12" fill="${b.fill}"/><text x="${cx}" y="${by+31}" text-anchor="middle" fill="#fff" font-size="17" font-weight="800">${esc(b.n)}</text>`;
+  const lastY=ly+(b.kids.length-1)*step+lh/2;
+  s+=`<path d="M${sx} ${by+bh} V${lastY}" stroke="var(--line)" stroke-width="3" fill="none"/>`;
+  b.kids.forEach((k,j)=>{
+   const y=ly+j*step,lx=x+ind,lw=cw-ind;
+   s+=`<path d="M${sx} ${y+lh/2} H${lx}" stroke="var(--line)" stroke-width="3"/>`;
+   s+=`<g class="node" tabindex="0" role="link" data-go="${k.id}" aria-label="${esc(k.n)}"><rect class="b" x="${lx}" y="${y}" width="${lw}" height="${lh}" rx="10" fill="var(--panel)" stroke="var(--line)"/><circle cx="${lx+16}" cy="${y+lh/2}" r="6" fill="${k.c}"/><text x="${lx+30}" y="${y+20}" fill="var(--ink)" font-size="15" font-weight="700">${esc(k.n)}</text><text x="${lx+30}" y="${y+38}" fill="${k.f1?'var(--gold)':'var(--mute)'}" font-size="13" font-weight="${k.f1?700:500}">${esc(k.s)}</text></g>`;
+  });
+ });
+ fig.innerHTML=s+'</svg>';
+ fig.querySelectorAll('.node').forEach(n=>{n.onclick=()=>go(n.dataset.go);n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(n.dataset.go)}}});
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+
+/* árvore para telas estreitas */
+$('tree').innerHTML=`<li><span class="root">Portal Contábil OneTech</span><ul>${BR.map(b=>`<li><span class="br">${esc(b.n)}</span><ul>${b.kids.map(k=>`<li><a href="#${k.id}" data-go="${k.id}"><span><span class="dot" style="display:inline-block;width:10px;height:10px;background:${k.c};margin-right:8px"></span>${esc(k.n)}</span><small style="${k.f1?'color:var(--gold);font-weight:700':''}">${esc(k.s)}</small></a></li>`).join('')}</ul></li>`).join('')}</ul></li>`;
+$('tree').onclick=e=>{const a=e.target.closest('a[data-go]');if(!a)return;e.preventDefault();go(a.dataset.go)};
+
+/* telas */
+$('telas').innerHTML=TELAS.filter(t=>!t.href).map(t=>`<article class="card" id="t-${t.id}"><h3>${esc(t.n)}</h3><p>${esc(t.p)}</p><ul>${t.f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="who">Acesso: ${esc(t.who)}</div></article>`).join('');
+$('route').closest('section').id='t-das';
+$('route').innerHTML=STN.map((s,i)=>`<div class="st ${s[2]?'x':''}"><div class="c">${s[2]?'!':i+1}</div><div><b>${s[0]}</b><p>${esc(s[1])}</p></div></div>`).join('');
+
+/* módulos */
+$('mods').innerHTML=mods.map(m=>{
+ const c={A:0,M:0,B:0};m.rot.forEach(r=>c[r.a]++);const n=m.rot.length,f1=m.fase==='Fase 1';
+ return`<article class="card mod" id="m-${m.id}" style="--c:${m.cor}"><h3><span class="dot" style="background:${m.cor}"></span>${esc(m.nome)} <span class="tag ${f1?'f1':''}">${m.fase}</span></h3>
+ <div class="meta"><span><b style="color:var(--ink)">${n}</b> rotinas</span><span class="abar" title="Automação alta, média e baixa">${['A','M','B'].map(k=>`<span style="width:${c[k]/n*100}%;background:${k==='A'?'#00874c':k==='M'?'#d69b1e':'#9aa3b2'}"></span>`).join('')}</span><span>${c.A} alta · ${c.M} média · ${c.B} baixa</span></div>
+ <p>${esc(m.desc)}</p>
+ <details><summary>Ver as ${n} rotinas</summary><div class="scroll"><table class="stack"><thead><tr><th>Rotina</th><th>Periodicidade</th><th>Prazo</th><th>Regimes</th><th>Automação</th><th>Órgãos e sistemas</th></tr></thead><tbody>${m.rot.map(r=>`<tr><td data-l="Rotina"><b>${esc(r.n)}</b></td><td data-l="Periodicidade" class="nw">${PER[r.p]}</td><td data-l="Prazo">${esc(r.pz)}</td><td data-l="Regimes" class="nw">${esc(r.rg.split(' ').join(', '))}</td><td data-l="Automação"><span class="a a${r.a}">${AUT[r.a]}</span></td><td data-l="Órgãos">${esc(r.o)}</td></tr>`).join('')}</tbody></table></div></details></article>`}).join('');
+
+/* núcleo */
+$('nucleo').innerHTML=NUC.map(x=>`<article class="card" id="n-${x.id}"><h3>${esc(x.n)}</h3><p>${esc(x.s)}</p><ul>${x.f.map(y=>`<li>${esc(y)}</li>`).join('')}</ul><div class="who">Aparece em: ${esc(x.ev)}</div></article>`).join('');
+
+/* perfis e conectores */
+const ic={'●':'full','◐':'part','○':'none'};
+$('mx').innerHTML=`<table class="mx"><thead><tr><th>Perfil</th>${['Fiscal','Contábil','DP','Docs','Auditoria','Conectores'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${PERF.map(p=>`<tr><td><b>${p[0]}</b></td>${[...p[1]].map(v=>`<td class="${ic[v]}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+$('cx').innerHTML=`<table class="stack"><thead><tr><th>Conector</th><th>Para quê</th><th>O que se configura</th></tr></thead><tbody>${CONN.map(c=>`<tr><td data-l="Conector"><b>${c[0]}</b></td><td data-l="Para quê">${c[1]}</td><td data-l="Configura">${c[2]}</td></tr>`).join('')}</tbody></table>`;
+
+/* mermaid */
+const cl=s=>s.replace(/[()\[\]{}]/g,'').replace(/\s+/g,' ').trim();
+let mm='mindmap\n  root((Portal Contábil OneTech))\n    Telas do portal\n'+TELAS.map(t=>'      '+cl(t.n)).join('\n')+'\n    Módulos por atividade\n'+mods.map(m=>'      '+cl(m.nome+' - '+m.fase)+'\n'+m.rot.map(r=>'        '+cl(r.n)).join('\n')).join('\n')+'\n    Núcleo da plataforma\n'+NUC.map(x=>'      '+cl(x.n)).join('\n');
+$('mmd').textContent=mm;
+}
+</script>
+
+</body></html>

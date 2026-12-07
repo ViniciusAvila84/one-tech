@@ -1,0 +1,122 @@
+{% extends "core/base.html" %}
+
+{% block title %}Meu perfil | OneTech{% endblock %}
+{% block body_class %}app-page{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  {% include "core/partials/sidebar.html" %}
+
+  <main class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="{% url 'home' %}">Painel</a>
+        <span aria-hidden="true">/</span>
+        <strong>Meu perfil</strong>
+      </div>
+      {% include "core/partials/account_menu.html" %}
+    </header>
+
+    <div class="dashboard-content profile-page-content">
+      <section class="welcome-row">
+        <div>
+          <span class="eyebrow">CONTA</span>
+          <h1>Editar perfil</h1>
+          <p class="page-lead">Atualize seus dados pessoais e as credenciais de acesso.</p>
+        </div>
+        <a class="button button-quiet" href="{% url 'home' %}">Voltar ao painel</a>
+      </section>
+
+      {% for message in messages %}
+        <div class="notice notice-success" role="status">{{ message }}</div>
+      {% endfor %}
+
+      <section class="panel profile-panel">
+        <div class="panel-heading profile-section-heading">
+          <div>
+            <span class="eyebrow">DADOS DA CONTA</span>
+            <h2>Informações pessoais</h2>
+          </div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="profile-form">
+          {% csrf_token %}
+          <input type="hidden" name="form_type" value="profile">
+          {% if profile_form.non_field_errors %}
+            <div class="form-errors" role="alert">{{ profile_form.non_field_errors }}</div>
+          {% endif %}
+          <div class="profile-form-grid">
+            {% for field in profile_form %}
+              <div class="field{% if field.name == 'profile_photo' or field.name == 'user_log' %} field-full{% endif %}">
+                {{ field.label_tag }}
+                {% if field.name == 'profile_photo' and request.user.profile_photo %}
+                  <img class="profile-photo-preview" src="{% url 'user_profile_photo' request.user.pk %}" alt="Foto de perfil atual" width="76" height="76" loading="lazy" decoding="async">
+                {% endif %}
+                {{ field }}
+                {% for error in field.errors %}
+                  <span class="field-error" role="alert">{{ error }}</span>
+                {% endfor %}
+                {% if field.help_text %}
+                  <small class="field-help">{{ field.help_text }}</small>
+                {% endif %}
+              </div>
+            {% endfor %}
+            {% if not can_demote_role %}
+              <div class="field">
+                <span class="field-label">Nível de acesso</span>
+                <span class="profile-role">{{ request.user.get_role_display }}</span>
+                <small class="field-help">O nível de acesso é gerenciado por um administrador.</small>
+              </div>
+            {% endif %}
+            <div class="field">
+              <span class="field-label">Status</span>
+              <span class="profile-role">{{ request.user.status.name }}</span>
+              <small class="field-help">O status é gerenciado por um administrador.</small>
+            </div>
+          </div>
+          <div class="profile-actions">
+            <button class="button button-primary" type="submit">Salvar alterações</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel profile-panel">
+        <div class="panel-heading profile-section-heading">
+          <div>
+            <span class="eyebrow">SEGURANÇA</span>
+            <h2>Alterar senha</h2>
+          </div>
+        </div>
+        <p class="profile-intro">Para trocar a senha, informe primeiro a senha atual.</p>
+
+        <form method="post" class="profile-form">
+          {% csrf_token %}
+          <input type="hidden" name="form_type" value="password">
+          {% if password_form.non_field_errors %}
+            <div class="form-errors" role="alert">{{ password_form.non_field_errors }}</div>
+          {% endif %}
+          <div class="profile-form-grid">
+            {% for field in password_form %}
+              <div class="field field-full">
+                {{ field.label_tag }}
+                {{ field }}
+                {% for error in field.errors %}
+                  <span class="field-error" role="alert">{{ error }}</span>
+                {% endfor %}
+                {% if field.help_text %}
+                  <small class="field-help">{{ field.help_text }}</small>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          <div class="profile-actions">
+            <button class="button button-primary" type="submit">Atualizar senha</button>
+          </div>
+        </form>
+      </section>
+
+      <footer class="dashboard-footer">OneTech <span aria-hidden="true">·</span> Portal contábil em desenvolvimento</footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

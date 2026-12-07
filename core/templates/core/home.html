@@ -1,0 +1,141 @@
+{% extends "core/base.html" %}
+
+{% block title %}Painel | OneTech{% endblock %}
+{% block body_class %}app-page{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  {% include "core/partials/sidebar.html" %}
+
+  <main class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb"><span>OneTech</span><span aria-hidden="true">/</span><strong>Painel</strong></div>
+      {% include "core/partials/account_menu.html" %}
+    </header>
+
+    <div class="dashboard-content">
+      <section class="welcome-row">
+        <div>
+          <span class="eyebrow">VISÃO GERAL · {% now "F Y" %}</span>
+          <h1>Bem-vindo, {{ request.user.first_name|default:request.user.username }}!</h1>
+          <p class="page-lead">Uma visão inicial do seu ambiente de trabalho.</p>
+        </div>
+        <span class="environment-badge"><span class="status-dot"></span>AMBIENTE DE DESENVOLVIMENTO</span>
+      </section>
+
+      <section class="notice notice-info" aria-label="Status do sistema">
+        <span class="notice-icon" aria-hidden="true">i</span>
+        <p><strong>Estrutura inicial do OneTech.</strong> Ainda não há clientes ou obrigações cadastrados, e nenhuma integração com órgãos está ativa.</p>
+      </section>
+
+      <section class="metrics-grid" aria-label="Indicadores do mês">
+        <article class="metric-card">
+          <span class="metric-label">Obrigações do mês</span>
+          <strong class="metric-value">—</strong>
+          <span class="metric-caption">Aguardando cadastro de clientes</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Entregues</span>
+          <strong class="metric-value">—</strong>
+          <span class="metric-caption">Sem dados operacionais</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Executadas sem intervenção</span>
+          <strong class="metric-value">—</strong>
+          <span class="metric-caption">Automação ainda não configurada</span>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Exceções para revisar</span>
+          <strong class="metric-value">—</strong>
+          <span class="metric-caption">Nenhuma rotina cadastrada</span>
+        </article>
+        <article class="metric-card metric-card-alert">
+          <span class="metric-label">Em risco de atraso</span>
+          <strong class="metric-value">—</strong>
+          <span class="metric-caption">Sem prazos cadastrados</span>
+        </article>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="panel deadline-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">ACOMPANHAMENTO</span>
+              <h2>Agenda de prazos</h2>
+            </div>
+            <span class="panel-icon" aria-hidden="true">▦</span>
+          </div>
+          <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">▦</span>
+            <strong>Nenhuma obrigação cadastrada</strong>
+            <p>Quando clientes e rotinas forem configurados, os próximos prazos aparecerão aqui.</p>
+          </div>
+        </article>
+
+        <article class="panel alerts-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">PONTOS DE ATENÇÃO</span>
+              <h2>Alertas e pendências</h2>
+            </div>
+            <span class="panel-icon panel-icon-gold" aria-hidden="true">!</span>
+          </div>
+          <div class="empty-state empty-state-compact">
+            <strong>Nenhum alerta no momento</strong>
+            <p>Os alertas serão exibidos quando houver clientes e tarefas no sistema.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel modules-panel">
+        <div class="panel-heading modules-heading">
+          <div>
+            <span class="eyebrow">ROADMAP DO PRODUTO</span>
+            <h2>Módulos por atividade</h2>
+          </div>
+          <span class="planned-caption">Funcionalidades planejadas</span>
+        </div>
+        <div class="module-grid">
+          <article class="module-card">
+            <span class="module-dot dot-fiscal"></span>
+            <div><h3>Fiscal</h3><span>Fase 1</span></div>
+            <span class="module-state">Planejado</span>
+          </article>
+          <article class="module-card">
+            <span class="module-dot dot-service"></span>
+            <div><h3>Atendimento e Relacionamento</h3><span>Fase 1</span></div>
+            <span class="module-state">Planejado</span>
+          </article>
+          <article class="module-card">
+            <span class="module-dot dot-management"></span>
+            <div><h3>Gestão do Escritório</h3><span>Fase 1</span></div>
+            <span class="module-state">Planejado</span>
+          </article>
+          <article class="module-card">
+            <span class="module-dot dot-accounting"></span>
+            <div><h3>Contábil</h3><span>Fase 2</span></div>
+            <span class="module-state">Planejado</span>
+          </article>
+          <article class="module-card">
+            <span class="module-dot dot-payroll"></span>
+            <div><h3>Departamento Pessoal</h3><span>Fase 2</span></div>
+            <span class="module-state">Planejado</span>
+          </article>
+          <article class="module-card">
+            <span class="module-dot dot-legal"></span>
+            <div><h3>Societário e Legalização</h3><span>Fase 3</span></div>
+            <span class="module-state">Planejado</span>
+          </article>
+          <article class="module-card">
+            <span class="module-dot dot-finance"></span>
+            <div><h3>Financeiro e BPO</h3><span>Fase 3</span></div>
+            <span class="module-state">Planejado</span>
+          </article>
+        </div>
+      </section>
+
+      <footer class="dashboard-footer">OneTech <span aria-hidden="true">·</span> Portal contábil em desenvolvimento</footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

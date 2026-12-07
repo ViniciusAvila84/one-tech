@@ -1,0 +1,88 @@
+{% load static %}
+<aside class="sidebar">
+  <a class="brand" href="{% url 'home' %}">
+    <img src="{% static 'core/images/onetech-horizontal.png' %}" alt="OneTech" width="2400" height="899">
+  </a>
+
+  <div class="office-card">
+    <span class="eyebrow">ESCRITÓRIO</span>
+    <strong>Ambiente inicial</strong>
+    <span class="office-caption">Estrutura em configuração</span>
+  </div>
+
+  <nav class="sidebar-nav" aria-label="Navegação principal">
+    <span class="nav-heading">VISÃO GERAL</span>
+    <a class="nav-item{% if request.resolver_match.url_name == 'home' %} nav-item-active{% endif %}" href="{% url 'home' %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>
+      <span class="nav-icon" aria-hidden="true">▦</span>
+      <span>Painel</span>
+    </a>
+
+    <span class="nav-heading">ESCRITÓRIO</span>
+    <span class="nav-item nav-item-disabled" aria-disabled="true">
+      <span class="nav-icon" aria-hidden="true">▦</span>
+      <span>Agenda de prazos</span>
+      <span class="nav-status">Planejado</span>
+    </span>
+
+    <span class="nav-heading">ROTINAS</span>
+    <span class="nav-item nav-item-disabled" aria-disabled="true">
+      <span class="nav-icon" aria-hidden="true">↗</span>
+      <span>Fluxo DAS</span>
+      <span class="nav-status">Planejado</span>
+    </span>
+    <span class="nav-item nav-item-disabled" aria-disabled="true">
+      <span class="module-dot dot-fiscal"></span>
+      <span>Módulos</span>
+      <span class="nav-status">Planejado</span>
+    </span>
+
+    <span class="nav-heading">ADMINISTRAÇÃO</span>
+    {% if request.user.role == 'super_admin' or request.user.role == 'admin' %}
+      <a class="nav-item{% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' %} nav-item-active{% endif %}" href="{% url 'user_list' %}"{% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' %} aria-current="page"{% endif %}>
+        <span class="nav-icon" aria-hidden="true">♙</span>
+        <span>Usuários</span>
+      </a>
+    {% endif %}
+    {% if request.user.role == 'admin' %}
+      <a class="nav-item{% if request.resolver_match.url_name == 'system_log_list' %} nav-item-active{% endif %}" href="{% url 'system_log_list' %}"{% if request.resolver_match.url_name == 'system_log_list' %} aria-current="page"{% endif %}>
+        <span class="nav-icon" aria-hidden="true">☷</span>
+        <span>Log do sistema</span>
+      </a>
+    {% endif %}
+    <span class="nav-item nav-item-disabled" aria-disabled="true">
+      <span class="nav-icon" aria-hidden="true">◇</span>
+      <span>Segurança e LGPD</span>
+      <span class="nav-status">Planejado</span>
+    </span>
+    <span class="nav-item nav-item-disabled" aria-disabled="true">
+      <span class="nav-icon" aria-hidden="true">⚙</span>
+      <span>Conectores</span>
+      <span class="nav-status">Planejado</span>
+    </span>
+    {% if request.user.role == 'super_admin' %}
+      <details class="nav-group"{% if request.resolver_match.url_name == 'company_list' or request.resolver_match.url_name == 'company_create' or request.resolver_match.url_name == 'company_update' or request.resolver_match.url_name == 'status_list' or request.resolver_match.url_name == 'status_create' or request.resolver_match.url_name == 'status_update' or request.resolver_match.url_name == 'system_log_list' %} open{% endif %}>
+        <summary class="nav-item nav-group-summary{% if request.resolver_match.url_name == 'company_list' or request.resolver_match.url_name == 'company_create' or request.resolver_match.url_name == 'company_update' or request.resolver_match.url_name == 'status_list' or request.resolver_match.url_name == 'status_create' or request.resolver_match.url_name == 'status_update' or request.resolver_match.url_name == 'system_log_list' %} nav-item-active{% endif %}">
+          <span class="nav-icon" aria-hidden="true">⚙</span>
+          <span>Configurações</span>
+          <span class="nav-group-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="nav-submenu">
+          <a class="nav-subitem{% if request.resolver_match.url_name == 'company_list' or request.resolver_match.url_name == 'company_create' or request.resolver_match.url_name == 'company_update' %} nav-subitem-active{% endif %}" href="{% url 'company_list' %}"{% if request.resolver_match.url_name == 'company_list' or request.resolver_match.url_name == 'company_create' or request.resolver_match.url_name == 'company_update' %} aria-current="page"{% endif %}>
+            Empresas
+          </a>
+          <a class="nav-subitem{% if request.resolver_match.url_name == 'status_list' or request.resolver_match.url_name == 'status_create' or request.resolver_match.url_name == 'status_update' %} nav-subitem-active{% endif %}" href="{% url 'status_list' %}"{% if request.resolver_match.url_name == 'status_list' or request.resolver_match.url_name == 'status_create' or request.resolver_match.url_name == 'status_update' %} aria-current="page"{% endif %}>
+            Status geral
+          </a>
+          <a class="nav-subitem{% if request.resolver_match.url_name == 'system_log_list' %} nav-subitem-active{% endif %}" href="{% url 'system_log_list' %}"{% if request.resolver_match.url_name == 'system_log_list' %} aria-current="page"{% endif %}>
+            Log do sistema
+          </a>
+        </div>
+      </details>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-footer">
+    <span class="status-dot"></span>
+    Versão inicial
+  </div>
+</aside>

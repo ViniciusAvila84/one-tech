@@ -1,0 +1,96 @@
+{% extends "core/base.html" %}
+
+{% block title %}Empresas | OneTech{% endblock %}
+{% block body_class %}app-page{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  {% include "core/partials/sidebar.html" %}
+
+  <main class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb"><span>OneTech</span><span aria-hidden="true">/</span><strong>Empresas</strong></div>
+      {% include "core/partials/account_menu.html" %}
+    </header>
+
+    <div class="dashboard-content">
+      <section class="welcome-row">
+        <div>
+          <span class="eyebrow">CADASTROS</span>
+          <h1>Empresas</h1>
+          <p class="page-lead">Cadastre e consulte as empresas atendidas pelo escritório.</p>
+        </div>
+        <a class="button button-primary" href="{% url 'company_create' %}">Cadastrar empresa</a>
+      </section>
+
+      {% for message in messages %}
+        <div class="notice notice-success" role="status">{{ message }}</div>
+      {% endfor %}
+
+      <section class="panel company-filter-panel" aria-label="Filtros de empresas">
+        <form method="get" class="company-filter-form">
+          {% for field in filter_form %}
+            <div class="company-filter-field company-filter-{{ field.name }}">
+              {{ field.label_tag }}
+              {{ field }}
+              {% for error in field.errors %}
+                <span class="field-error" role="alert">{{ error }}</span>
+              {% endfor %}
+            </div>
+          {% endfor %}
+          <div class="company-filter-actions">
+            <button class="button button-primary" type="submit">Filtrar</button>
+            <a class="button button-quiet" href="{% url 'company_list' %}">Limpar</a>
+          </div>
+        </form>
+      </section>
+
+      {% if companies %}
+        <section class="company-list" aria-label="Empresas cadastradas">
+          {% for company in companies %}
+            <article class="panel company-card">
+              <div class="company-card-heading">
+                {% if company.logo %}
+                  <img class="company-logo" src="{% url 'company_logo' company.pk %}" alt="Logo da empresa {{ company.name }}" width="54" height="54" loading="lazy" decoding="async">
+                {% else %}
+                  <span class="company-logo company-logo-placeholder" aria-hidden="true">{{ company.name|slice:":1"|upper }}</span>
+                {% endif %}
+                <div class="company-card-name">
+                  <h2>{{ company.name }}</h2>
+                  {% if company.trade_name %}<p>{{ company.trade_name }}</p>{% endif %}
+                </div>
+                <a class="button button-quiet company-edit-button" href="{% url 'company_update' company.pk %}">Editar</a>
+              </div>
+              <div class="company-card-details">
+                <span><strong>Status</strong>{{ company.status.name }}</span>
+                {% if company.cnpj %}<span><strong>CNPJ</strong>{{ company.cnpj }}</span>{% endif %}
+                {% if company.email %}<span><strong>E-mail</strong>{{ company.email }}</span>{% endif %}
+                {% if company.phone %}<span><strong>Telefone</strong>{{ company.phone }}</span>{% endif %}
+                {% if company.city or company.state %}
+                  <span>
+                    <strong>Localização</strong>
+                    {{ company.city }}{% if company.city and company.state %}, {% endif %}{{ company.state }}
+                  </span>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </section>
+      {% else %}
+        <section class="panel company-empty-state">
+          <span class="empty-icon" aria-hidden="true">▤</span>
+          <strong>{% if filters_active %}Nenhuma empresa encontrada{% else %}Nenhuma empresa cadastrada{% endif %}</strong>
+          <p>{% if filters_active %}Altere ou limpe os filtros para ver outras empresas.{% else %}Adicione a primeira empresa para começar a organizar os cadastros do escritório.{% endif %}</p>
+          {% if filters_active %}
+            <a class="button button-quiet" href="{% url 'company_list' %}">Limpar filtros</a>
+          {% else %}
+          <a class="button button-primary" href="{% url 'company_create' %}">Cadastrar primeira empresa</a>
+          {% endif %}
+        </section>
+      {% endif %}
+
+      <footer class="dashboard-footer">OneTech <span aria-hidden="true">·</span> Portal contábil em desenvolvimento</footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

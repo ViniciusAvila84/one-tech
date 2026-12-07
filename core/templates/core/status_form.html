@@ -1,0 +1,65 @@
+{% extends "core/base.html" %}
+
+{% block title %}{% if is_editing %}Editar status{% else %}Novo status{% endif %} | OneTech{% endblock %}
+{% block body_class %}app-page{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  {% include "core/partials/sidebar.html" %}
+
+  <main class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="{% url 'status_list' %}">Status geral</a>
+        <span aria-hidden="true">/</span>
+        <strong>{% if is_editing %}Editar nome{% else %}Novo status{% endif %}</strong>
+      </div>
+      {% include "core/partials/account_menu.html" %}
+    </header>
+
+    <div class="dashboard-content company-page-content">
+      <section class="welcome-row">
+        <div>
+          <span class="eyebrow">CONFIGURAÇÕES</span>
+          <h1>{% if is_editing %}Editar nome do status{% else %}Criar novo status{% endif %}</h1>
+          <p class="page-lead">{% if is_editing %}O código do status é fixo; somente o nome pode ser alterado.{% else %}Informe o nome. O código será gerado automaticamente e não poderá ser alterado.{% endif %}</p>
+        </div>
+        <a class="button button-quiet" href="{% url 'status_list' %}">Voltar para status</a>
+      </section>
+
+      <section class="panel status-form-panel">
+        <form method="post" class="status-form">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          {% if is_editing %}
+            <div class="field status-code-field">
+              <span class="field-label">Código fixo</span>
+              <code class="status-code">{{ status.code }}</code>
+            </div>
+          {% endif %}
+
+          {% for field in form %}
+            <div class="field{% if field.name == 'user_log' %} field-full{% endif %}">
+              {{ field.label_tag }}
+              {{ field }}
+              {% for error in field.errors %}
+                <span class="field-error" role="alert">{{ error }}</span>
+              {% endfor %}
+            </div>
+          {% endfor %}
+
+          <div class="company-form-actions">
+            <a class="button button-quiet" href="{% url 'status_list' %}">Cancelar</a>
+            <button class="button button-primary" type="submit">{% if is_editing %}Salvar nome{% else %}Criar status{% endif %}</button>
+          </div>
+        </form>
+      </section>
+
+      <footer class="dashboard-footer">Status não podem ser excluídos.</footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

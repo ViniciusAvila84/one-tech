@@ -1,0 +1,105 @@
+{% extends "core/base.html" %}
+
+{% block title %}Usuários | OneTech{% endblock %}
+{% block body_class %}app-page{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  {% include "core/partials/sidebar.html" %}
+
+  <main class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb"><span>Administração</span><span aria-hidden="true">/</span><strong>Usuários</strong></div>
+      {% include "core/partials/account_menu.html" %}
+    </header>
+
+    <div class="dashboard-content company-page-content">
+      <section class="welcome-row">
+        <div>
+          <span class="eyebrow">ADMINISTRAÇÃO</span>
+          <h1>Usuários</h1>
+          <p class="page-lead">Cadastre a equipe e vincule cada conta a uma empresa.</p>
+        </div>
+        <a class="button button-primary" href="{% url 'user_create' %}">Cadastrar usuário</a>
+      </section>
+
+      {% for message in messages %}
+        <div class="notice notice-success" role="status">{{ message }}</div>
+      {% endfor %}
+
+      <section class="panel status-filter-panel" aria-label="Filtros de usuários">
+        <form method="get" class="user-filter-form">
+          {% for field in filter_form %}
+            <div class="status-filter-field">
+              {{ field.label_tag }}
+              {{ field }}
+              {% for error in field.errors %}
+                <span class="field-error" role="alert">{{ error }}</span>
+              {% endfor %}
+            </div>
+          {% endfor %}
+          <div class="status-filter-actions">
+            <button class="button button-primary" type="submit">Filtrar</button>
+            <a class="button button-quiet" href="{% url 'user_list' %}">Limpar</a>
+          </div>
+        </form>
+      </section>
+
+      {% if users %}
+        <section class="user-list" aria-label="Usuários cadastrados">
+          {% for managed_user in users %}
+            <article class="panel user-card">
+              <div class="user-card-heading">
+                {% if managed_user.profile_photo %}
+                  <img class="user-photo" src="{% url 'user_profile_photo' managed_user.pk %}" alt="Foto de {{ managed_user.get_full_name|default:managed_user.username }}" width="48" height="48" loading="lazy" decoding="async">
+                {% else %}
+                  <span class="user-photo user-photo-placeholder" aria-hidden="true">{{ managed_user.first_name|default:managed_user.username|slice:":1"|upper }}</span>
+                {% endif %}
+                <div class="user-card-name">
+                  <h2>{{ managed_user.get_full_name|default:managed_user.username }}</h2>
+                  <p>@{{ managed_user.username }}{% if managed_user.email %} · {{ managed_user.email }}{% endif %}</p>
+                </div>
+                <a class="button button-quiet user-edit-button" href="{% url 'user_update' managed_user.pk %}">Editar</a>
+              </div>
+              <div class="user-card-details">
+                <span><strong>Empresa</strong>{{ managed_user.company.name }}</span>
+                <span><strong>Nível</strong>{{ managed_user.get_role_display }}</span>
+                <span><strong>Status</strong>{{ managed_user.status.name }}</span>
+                {% if managed_user.must_change_password %}
+                  <span class="user-first-login"><strong>Acesso</strong>Troca de senha pendente</span>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </section>
+
+        {% if users.has_other_pages %}
+          <nav class="system-log-pagination user-pagination" aria-label="Paginação de usuários">
+            <span>Página {{ users.number }} de {{ users.paginator.num_pages }}</span>
+            <div>
+              {% if users.has_previous %}
+                <a class="button button-quiet" href="?{% if request.GET %}{{ request.GET.urlencode }}&amp;{% endif %}page={{ users.previous_page_number }}">Anterior</a>
+              {% endif %}
+              {% if users.has_next %}
+                <a class="button button-quiet" href="?{% if request.GET %}{{ request.GET.urlencode }}&amp;{% endif %}page={{ users.next_page_number }}">Próxima</a>
+              {% endif %}
+            </div>
+          </nav>
+        {% endif %}
+      {% else %}
+        <section class="panel company-empty-state">
+          <strong>{% if filters_active %}Nenhum usuário encontrado{% else %}Nenhum usuário cadastrado{% endif %}</strong>
+          <p>{% if filters_active %}Altere ou limpe os filtros para consultar outros usuários.{% else %}Cadastre o primeiro usuário da equipe e vincule-o a uma empresa.{% endif %}</p>
+          {% if filters_active %}
+            <a class="button button-quiet" href="{% url 'user_list' %}">Limpar filtros</a>
+          {% else %}
+            <a class="button button-primary" href="{% url 'user_create' %}">Cadastrar primeiro usuário</a>
+          {% endif %}
+        </section>
+      {% endif %}
+
+      <footer class="dashboard-footer">Novos usuários devem trocar a senha no primeiro acesso.</footer>
+    </div>
+  </main>
+</div>
+{% endblock %}

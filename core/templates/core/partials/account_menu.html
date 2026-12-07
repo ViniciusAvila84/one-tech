@@ -1,0 +1,19 @@
+<div class="account-menu">
+  <span class="role-badge">{{ request.user.get_role_display }}</span>
+  {% if request.user.profile_photo %}
+    <img class="avatar avatar-image" src="{% url 'user_profile_photo' request.user.pk %}" alt="Foto de {{ request.user.get_full_name|default:request.user.username }}" width="34" height="34" loading="lazy" decoding="async">
+  {% else %}
+    <span class="avatar" aria-hidden="true">{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}</span>
+  {% endif %}
+  <div class="account-identity">
+    <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+    <span>{{ request.user.get_role_display }}</span>
+  </div>
+  {% if request.resolver_match.url_name != "profile" %}
+    <a class="button button-quiet account-edit" href="{% url 'profile' %}">Editar</a>
+  {% endif %}
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button class="button button-quiet" type="submit">Sair</button>
+  </form>
+</div>

@@ -1,0 +1,78 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}{% if is_editing %}Editar empresa{% else %}Cadastrar empresa{% endif %} | OneTech{% endblock %}
+{% block body_class %}app-page{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  {% include "core/partials/sidebar.html" %}
+
+  <main class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="{% url 'company_list' %}">Empresas</a>
+        <span aria-hidden="true">/</span>
+        <strong>{% if is_editing %}Editar{% else %}Cadastrar{% endif %}</strong>
+      </div>
+      {% include "core/partials/account_menu.html" %}
+    </header>
+
+    <div class="dashboard-content company-page-content">
+      <section class="welcome-row">
+        <div>
+          <span class="eyebrow">CADASTROS</span>
+          <h1>{% if is_editing %}Editar empresa{% else %}Cadastrar empresa{% endif %}</h1>
+          <p class="page-lead">{% if is_editing %}Atualize os dados da empresa. Somente o nome cadastrado é obrigatório.{% else %}Informe os dados disponíveis. Somente o nome cadastrado é obrigatório.{% endif %}</p>
+        </div>
+        <a class="button button-quiet" href="{% url 'company_list' %}">Voltar para empresas</a>
+      </section>
+
+      <section class="panel company-form-panel">
+        {% if form.non_field_errors %}
+          <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" class="company-form" data-company-form>
+          {% csrf_token %}
+          <div class="company-form-grid">
+            {% for field in form %}
+              <div class="field{% if field.name == 'name' or field.name == 'logo' or field.name == 'user_log' %} field-full{% endif %}">
+                <div class="field-label-row">
+                  {{ field.label_tag }}
+                  {% if field.name == "name" %}<span class="required-indicator">Obrigatório</span>{% endif %}
+                </div>
+                {{ field }}
+                {% for error in field.errors %}
+                  <span class="field-error" role="alert">{{ error }}</span>
+                {% endfor %}
+                {% if field.help_text %}
+                  <small class="field-help">{{ field.help_text }}</small>
+                {% endif %}
+                {% if field.name == "postal_code" %}
+                  <small id="postal-code-status" class="field-help" role="status" aria-live="polite"></small>
+                {% endif %}
+                {% if field.name == "logo" %}
+                  {% if is_editing and company.logo %}
+                    <small class="field-help">Logo atual</small>
+                    <img class="company-logo-preview" src="{% url 'company_logo' company.pk %}" alt="Logo atual da empresa {{ company.name }}" width="90" height="90">
+                  {% endif %}
+                  <img id="company-logo-preview" class="company-logo-preview" alt="Prévia do logo selecionado" width="90" height="90" hidden>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="company-form-actions">
+            <a class="button button-quiet" href="{% url 'company_list' %}">Cancelar</a>
+            <button class="button button-primary" type="submit">{% if is_editing %}Salvar alterações{% else %}Salvar empresa{% endif %}</button>
+          </div>
+        </form>
+      </section>
+
+      <footer class="dashboard-footer">OneTech <span aria-hidden="true">·</span> Portal contábil em desenvolvimento</footer>
+    </div>
+  </main>
+</div>
+<script src="{% static 'core/js/company_form.js' %}" defer></script>
+{% endblock %}

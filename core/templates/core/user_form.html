@@ -1,0 +1,72 @@
+{% extends "core/base.html" %}
+
+{% block title %}{% if is_editing %}Editar usuário{% else %}Cadastrar usuário{% endif %} | OneTech{% endblock %}
+{% block body_class %}app-page{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  {% include "core/partials/sidebar.html" %}
+
+  <main class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="{% url 'user_list' %}">Usuários</a>
+        <span aria-hidden="true">/</span>
+        <strong>{% if is_editing %}Editar{% else %}Cadastrar{% endif %}</strong>
+      </div>
+      {% include "core/partials/account_menu.html" %}
+    </header>
+
+    <div class="dashboard-content company-page-content">
+      <section class="welcome-row">
+        <div>
+          <span class="eyebrow">ADMINISTRAÇÃO</span>
+          <h1>{% if is_editing %}Editar usuário{% else %}Cadastrar usuário{% endif %}</h1>
+          <p class="page-lead">{% if is_editing %}Atualize os dados da conta, empresa, nível e status.{% else %}Cada conta deve pertencer a uma empresa e iniciar como Administrador ou Analista.{% endif %}</p>
+        </div>
+        <a class="button button-quiet" href="{% url 'user_list' %}">Voltar para usuários</a>
+      </section>
+
+      <section class="panel company-form-panel">
+        {% if form.non_field_errors %}
+          <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" class="user-form">
+          {% csrf_token %}
+          <div class="company-form-grid">
+            {% for field in form %}
+              <div class="field{% if field.name == 'profile_photo' or field.name == 'user_log' or field.name|slice:':8' == 'password' %} field-full{% endif %}">
+                <div class="field-label-row">
+                  {{ field.label_tag }}
+                  {% if field.field.required %}<span class="required-indicator">Obrigatório</span>{% endif %}
+                </div>
+                {% if field.name == 'profile_photo' and managed_user and managed_user.profile_photo %}
+                  <img class="profile-photo-preview" src="{% url 'user_profile_photo' managed_user.pk %}" alt="Foto de perfil atual" width="76" height="76" loading="lazy" decoding="async">
+                {% endif %}
+                {{ field }}
+                {% for error in field.errors %}
+                  <span class="field-error" role="alert">{{ error }}</span>
+                {% endfor %}
+                {% if field.help_text %}
+                  <small class="field-help">{{ field.help_text }}</small>
+                {% endif %}
+                {% if field.name == 'password1' and is_editing %}
+                  <small class="field-help">Deixe em branco para manter a senha atual. Se informar uma nova senha, ela será temporária e deverá ser trocada no próximo acesso.</small>
+                {% elif field.name == 'password1' %}
+                  <small class="field-help">O usuário deverá criar uma nova senha no primeiro acesso.</small>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="company-form-actions">
+            <a class="button button-quiet" href="{% url 'user_list' %}">Cancelar</a>
+            <button class="button button-primary" type="submit">{% if is_editing %}Salvar alterações{% else %}Cadastrar usuário{% endif %}</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

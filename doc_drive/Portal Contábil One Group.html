@@ -1,0 +1,614 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Portal Contábil One Group</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: produto enterprise apresentado a sócios
+   IDEA linha de metrô: cada rotina é uma linha com estações (captura, validação, apuração, guia, entrega)
+   PICTURE linha do mês de prazos no painel e o fluxo DAS como linha com estações e um trem andando
+   COLOUR branco, tinta #0e1116, azul #2f63c4 lidera, cores de linha por módulo
+   TYPE Figtree 800 + Figtree
+   LAYOUT barra lateral escura + área de trabalho; no celular a barra vira gaveta */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1428);--panel:light-dark(#ffffff,#101d36);--soft:light-dark(#f4f6fa,#152440);--line:light-dark(#e2e6ee,#243556);--ink:light-dark(#0c1a36,#eaeef5);--mute:light-dark(#5b6472,#9aa3b2);--blue:light-dark(#14306b,#8fb0ea);--blue-soft:light-dark(#e9eef8,#1a2744);--gold:light-dark(#a8743a,#d6a56b);--gold-soft:light-dark(#f7efe4,#33281a);--red:light-dark(#d71f19,#ff6b63);--red-soft:light-dark(#fdecea,#3a1715);--green:light-dark(#00874c,#3ccf8a);--green-soft:light-dark(#e3f5ec,#123326);--amber:light-dark(#a86d00,#ffc94d);--amber-soft:light-dark(#fff4d6,#3a2c0c);--side:#0b1b3a;--side2:#13284f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue)}
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100%}
+.side{background:var(--side);color:#d7dce4;padding:18px 12px calc(18px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;color:#fff;font-weight:800;font-size:18px;letter-spacing:-.01em}
+.brand img{width:52px;height:52px;border-radius:50%;object-fit:cover;transform:scale(1.04);flex:none;box-shadow:0 0 0 2px #c9955a}
+.brand .bn{line-height:1.15}.brand .bn small{display:block;font-size:12px;font-weight:600;color:#d6a56b;letter-spacing:0}
+.tenant{background:var(--side2);border:1px solid #2a4170;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.tenant label{font-size:12px;color:#8e98a8;display:block}
+.tenant select{width:100%;background:transparent;border:0;color:#fff;font-weight:700;font-size:15px;padding:2px 0;cursor:pointer}
+.tenant select option{color:#0e1116}
+.tenant .meta{font-size:12px;color:#8e98a8}
+.nav-h{font-size:12px;color:#7d8798;padding:12px 10px 4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#d7dce4;text-decoration:none;font-weight:500}
+.nav a:hover{background:#15294f}
+.nav a.on{background:#1d3566;color:#fff;box-shadow:inset 3px 0 0 #c9955a}
+.nav .dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 3px #0b1b3a,0 0 0 4px currentColor}
+.nav .ico{width:18px;text-align:center;opacity:.8;flex:none}
+.nav .cnt{margin-left:auto;font-size:12px;background:#203a6b;border-radius:10px;padding:0 7px;color:#d9c3a3}
+.side .foot{margin-top:auto;font-size:12px;color:#7d8798;padding:12px 10px 0;border-top:1px solid #1f3560}
+.main{display:flex;flex-direction:column;min-width:0}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px max(3vw,16px,env(safe-area-inset-right,0px)) 10px max(3vw,16px);flex-wrap:wrap}
+.crumb{font-size:13px;color:var(--mute);flex:1 1 200px}
+.crumb b{color:var(--ink)}
+.menu-btn{display:none;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 10px;cursor:pointer}
+.role{display:flex;align-items:center;gap:8px;font-size:13px}
+.role select{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 8px}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#d6a56b,#9c6a33);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.view{padding:24px max(3vw,16px,env(safe-area-inset-right,0px)) 48px max(3vw,16px);max-width:1320px;width:100%}
+h1::after{content:"";display:block;width:44px;height:3px;background:var(--gold);margin-top:10px;border-radius:2px}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
+h2{font-size:19px;letter-spacing:-.01em;margin:0 0 12px;font-weight:700}
+h3{font-size:15px;margin:0 0 8px;font-weight:700}
+.lead{color:var(--mute);margin:0 0 20px;max-width:760px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.g2e{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:12px;margin-bottom:16px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel)}
+.kpi .v{font-size:28px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.kpi .l{font-size:13px;color:var(--mute)}
+.kpi .d{font-size:13px;font-weight:600}
+.up{color:var(--green)}.dn{color:var(--red)}
+.banner{display:flex;gap:10px;align-items:flex-start;background:var(--amber-soft);border:1px solid color-mix(in srgb,var(--amber) 40%,transparent);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+.banner.info{background:var(--blue-soft);border-color:color-mix(in srgb,var(--blue) 35%,transparent)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--soft)}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:1px 8px;border-radius:20px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.t-ok{background:var(--green-soft);color:var(--green);border-color:transparent}
+.t-warn{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.t-bad{background:var(--red-soft);color:var(--red);border-color:transparent}
+.t-blue{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+.reg{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;margin:0 3px 3px 0;border:1px solid var(--line);color:var(--mute)}
+.reg.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.auto{display:inline-flex;gap:2px;align-items:center;font-size:12px;font-weight:600;white-space:nowrap}
+.auto i{width:6px;height:12px;border-radius:2px;background:var(--line);display:inline-block}
+.auto.A i{background:var(--green)}.auto.M i:nth-child(-n+2){background:var(--amber)}.auto.B i:first-child{background:var(--red)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--panel);padding:6px 11px;cursor:pointer;font-size:13px;font-weight:600;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.flabel{font-size:12px;color:var(--mute);display:block;margin-bottom:4px}
+.search{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 10px;font-size:16px;width:240px;max-width:100%}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.mute{color:var(--mute)}.small{font-size:13px}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--soft)}
+.bar span{display:block;height:100%}
+.mrow{display:grid;grid-template-columns:150px minmax(0,1fr) 54px;gap:12px;align-items:center;padding:7px 0;font-size:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.metro{position:relative;height:190px;margin:8px 6px 0}
+.metro .track{position:absolute;left:0;right:0;top:92px;height:8px;border-radius:4px;background:var(--blue)}
+.metro .st{position:absolute;top:96px;transform:translate(-50%,-50%);border-radius:50%;background:var(--bg);border:4px solid var(--ink)}
+.metro .st.today{border-color:var(--gold);background:var(--gold)}
+.metro .lb{position:absolute;transform:translateX(-50%);text-align:center;font-size:12px;line-height:1.25;width:112px}
+.metro .lb b{display:block;font-size:13px}
+.metro .lb.ab{bottom:112px}.metro .lb.be{top:118px}
+.metro .lb::after{content:"";position:absolute;left:50%;width:1px;background:var(--line)}
+.metro .lb.ab::after{top:100%;height:10px}.metro .lb.be::after{bottom:100%;height:10px}
+.metro .ax{position:absolute;top:70px;font-size:11px;color:var(--mute);transform:translateX(-50%)}
+.list{display:flex;flex-direction:column}
+.li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.li:last-child{border-bottom:0}
+.li>.tag{flex:none}
+.li .when{font-weight:800;font-size:15px;width:52px;flex:none;white-space:nowrap}
+.drawer{position:fixed;inset:0;z-index:20;display:flex;justify-content:flex-end;background:rgba(10,14,20,.45)}
+.drawer .pane{width:min(560px,100%);height:100%;background:var(--bg);overflow-y:auto;padding:22px max(22px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 22px;border-left:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 12px;font-size:14px;margin-bottom:16px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.mask{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.sec{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.line-das{position:relative;margin:6px 0 4px;padding:0 8px}
+.stations{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative}
+.stations::before{content:"";position:absolute;left:7%;right:7%;top:21px;height:10px;border-radius:5px;background:var(--line)}
+.stations .prog{position:absolute;left:7%;top:21px;height:10px;border-radius:5px;background:var(--blue);transition:width .6s ease}
+.stn{position:relative;text-align:center;cursor:pointer;background:none;border:0;padding:0 2px}
+.stn .c{width:52px;height:52px;margin:0 auto 8px;border-radius:50%;background:var(--bg);border:5px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:15px;position:relative;transition:border-color .3s,background .3s}
+.stn.done .c{border-color:var(--blue);background:var(--blue);color:#fff}
+.stn.cur .c{border-color:var(--gold);box-shadow:0 0 0 6px var(--gold-soft)}
+.stn.exc .c{border-color:var(--amber);background:var(--amber-soft);color:var(--amber)}
+.stn.sel .n{text-decoration:underline;text-underline-offset:4px}
+.stn .n{font-weight:700;font-size:14px;line-height:1.2}
+.stn .s{font-size:12px;color:var(--mute)}
+.train{position:absolute;top:14px;width:30px;height:24px;margin-left:-15px;transition:left .6s ease;pointer-events:none}
+.calc{font-variant-numeric:tabular-nums}
+.calc td{padding:7px 10px}
+.calc td:last-child{text-align:right;white-space:nowrap}
+.calc tr.tot td{font-weight:800;border-top:2px solid var(--ink);font-size:16px}
+.big{font-size:clamp(30px,4vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.meter{height:10px;border-radius:5px;background:var(--soft);position:relative;overflow:visible;margin:8px 0 4px}
+.meter span{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.meter em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.log{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--soft);border-radius:8px;padding:10px 12px;max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal .h{font-size:12px;color:var(--mute);padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-weight:600}
+.cal .d{min-height:96px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;font-size:12px;display:flex;flex-direction:column;gap:3px}
+.cal .d:hover{background:var(--soft)}
+.cal .d.sel{background:var(--blue-soft)}
+.cal .d.off{color:var(--mute);background:var(--soft);cursor:default}
+.cal .d.wk .num{color:var(--mute)}
+.cal .num{font-weight:700;font-size:13px}
+.cal .d.today .num{background:var(--gold);color:#fff;border-radius:10px;padding:0 7px;align-self:flex-start}
+.ev{border-radius:4px;padding:1px 5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.form .full{grid-column:1/-1}
+.fld label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 10px;font-size:16px}
+.fld .hint{font-size:12px;color:var(--mute);margin-top:3px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.chk input{width:18px;height:18px;accent-color:var(--blue);flex:none}
+.conn{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px}
+.clist{display:flex;flex-direction:column;gap:6px}
+.citem{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 12px;cursor:pointer}
+.citem.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.citem .ci{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;flex:none;font-weight:800;font-size:12px;color:#fff}
+.citem b{display:block;font-size:14px}
+.citem span{font-size:12px;color:var(--mute)}
+.matrix td,.matrix th{text-align:center}
+.matrix td:first-child,.matrix th:first-child{text-align:left}
+.pm{font-weight:700}
+.wa{background:light-dark(#e7f6e9,#13281a);border-radius:10px;padding:12px;font-size:14px;max-width:340px}
+.wa .b{background:var(--panel);border-radius:8px;padding:8px 10px;box-shadow:0 1px 0 var(--line)}
+.layers{display:flex;flex-direction:column;gap:6px}
+.layer{border:2px solid var(--ink);border-radius:10px;padding:8px 12px}
+.layer .row{gap:6px}
+.toast{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:calc(100% - 32px)}
+@media(max-width:1100px){.g2,.g3{grid-template-columns:minmax(0,1fr)}.conn{grid-template-columns:minmax(0,1fr)}.clist{flex-direction:row;overflow-x:auto}.citem{flex:none}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;left:0;top:0;z-index:25;width:270px;transform:translateX(-100%);transition:transform .25s}.side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.4)}.menu-btn{display:block}}
+@media(max-width:700px){.g2e{grid-template-columns:minmax(0,1fr)}.form{grid-template-columns:minmax(0,1fr)}.mrow{grid-template-columns:96px minmax(0,1fr) 44px}.stations{grid-template-columns:repeat(7,minmax(64px,1fr));min-width:520px}.cal .d{min-height:64px}.cal .ev{font-size:0;height:6px;padding:0}.kv{grid-template-columns:minmax(0,1fr)}.kv dt{margin-top:6px}.role .who{display:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12px;flex:none}.metro .lb{width:80px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand">
+      <img alt="One Group Soluções Empresariais" src="data:image/jpeg;base64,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"><div class="bn">One Group<small>Portal Contábil</small></div>
+    </div>
+    <div class="tenant">
+      <label for="tenantSel">Escritório (tenant)</label>
+      <select id="tenantSel"></select>
+      <div class="meta" id="tenantMeta"></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">Protótipo navegável com dados fictícios.<br>Nenhuma informação é enviada a órgãos.</div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="menu-btn" id="menuBtn" aria-label="Abrir menu">☰ Menu</button>
+      <div class="crumb" id="crumb"></div>
+      <div class="role">
+        <label for="roleSel" class="mute who">Perfil de acesso</label>
+        <select id="roleSel"></select>
+        <div class="avatar" id="avatar"></div>
+      </div>
+    </header>
+    <main class="view" id="view"></main>
+  </div>
+</div>
+<div id="drawerHost"></div>
+<div id="toastHost"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const fmt=n=>n.toLocaleString('pt-BR');
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pct=(n,d=2)=>(n*100).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+
+/* ---------- módulos e rotinas (do Mapa de atividades) ---------- */
+const MODS=[
+ {id:'fiscal',nome:'Fiscal',cor:'#2f63c4',fase:'Fase 1',desc:'Maior volume e maior ganho com automação: parte de XML e termina em guias e arquivos com layout oficial.',r:`Apuração e emissão do DAS (PGDAS-D)|mensal|Dia 20|SN|A|PGDAS-D
+Captura e manifestação de documentos fiscais|continua|Diária|MEI SN LP LR|A|SEFAZ (DF-e), ADN NFS-e
+Escrituração de entradas e saídas|mensal|Mensal|SN LP LR|A|Sistema fiscal
+Revisão tributária do cadastro de produtos|evento|Sob demanda|SN LP LR|M|TIPI, convênios ICMS
+DAS-MEI e controle do limite de R$ 81 mil|mensal|Dia 20|MEI|A|PGMEI
+DASN-SIMEI|anual|31/mai|MEI|A|Portal do Simples
+DEFIS|anual|31/mar|SN|M|Portal do Simples
+DeSTDA (ICMS-ST, DIFAL e antecipação)|mensal|Dia 28|SN|A|SEFAZ (SEDIF-SN)
+Apuração de ICMS, ICMS-ST e DIFAL|mensal|Conforme UF|LP LR|A|SEFAZ de cada UF
+Apuração de IPI|mensal|Mensal|LP LR|A|RFB
+Apuração de ISS próprio e retido|mensal|Conforme município|SN LP LR|A|Prefeituras
+Apuração de PIS e Cofins|mensal|Mensal|LP LR|M|RFB
+Apuração de IRPJ e CSLL|trimestral|Trimestral ou estimativa|LP LR|M|RFB
+Retenções na fonte (CSRF, IRRF, INSS)|mensal|Mensal|SN LP LR|A|EFD-Reinf
+EFD-Reinf|mensal|Dia 15|SN LP LR|A|RFB
+DCTFWeb e MIT|mensal|Dia 15|SN LP LR|A|RFB
+EFD ICMS/IPI (SPED Fiscal)|mensal|Mensal|LP LR|A|SEFAZ e RFB
+EFD-Contribuições|mensal|10º dia útil do 2º mês|LP LR|A|RFB
+Declarações estaduais e municipais (GIA, DES, DMS)|mensal|Conforme UF e município|SN LP LR|M|SEFAZ, prefeituras
+Declarações setoriais (DIMOB, DMED, DOI)|anual|Conforme atividade|SN LP LR|M|RFB
+Monitoramento de malha e caixas postais|continua|Semanal|MEI SN LP LR|A|e-CAC, DTE, DET
+Conciliação fiscal (emitidas x declaradas)|mensal|Mensal|MEI SN LP LR|A|Interno
+Planejamento tributário e escolha de regime|anual|Janeiro|MEI SN LP LR|M|Portal do Simples
+Classificação de IBS e CBS (reforma tributária)|continua|Por documento|SN LP LR|M|RFB, Comitê Gestor do IBS`},
+ {id:'contabil',nome:'Contábil',cor:'#00a05a',fase:'Fase 2',desc:'Consome o que os outros módulos produzem e fecha o mês. A automação vem da integração com Fiscal, DP e extratos.',r:`Integração fiscal e folha na contabilidade|mensal|Mensal|SN LP LR|A|Interno
+Importação e classificação de extratos|continua|Diária ou mensal|SN LP LR|A|Bancos, Open Finance
+Conciliação bancária e patrimonial|mensal|Mensal|SN LP LR|A|Interno
+Provisões (férias, 13º, encargos)|mensal|Mensal|SN LP LR|A|Interno
+Ativo imobilizado e depreciação|mensal|Mensal|SN LP LR|A|Interno
+Controle de estoque e CMV|mensal|Mensal ou inventário|LP LR|M|Interno
+Fechamento mensal e balancete|mensal|Mensal|SN LP LR|M|Interno
+LALUR e LACS|trimestral|Trimestral ou anual|LR|M|RFB (ECF)
+Demonstrações contábeis|anual|Anual|SN LP LR|M|CRC
+ECD (SPED Contábil)|anual|Último dia útil de junho|LP LR|A|RFB (SPED)
+ECF|anual|Último dia útil de julho|LP LR|A|RFB (SPED)
+Distribuição de lucros e IRRF sobre dividendos|mensal|Mensal por sócio|SN LP LR|M|RFB
+Relatórios gerenciais e indicadores|mensal|Mensal|MEI SN LP LR|A|Portal do cliente
+DECORE e declarações de faturamento|evento|Sob demanda|MEI SN LP LR|M|CRC`},
+ {id:'dp',nome:'Departamento Pessoal',cor:'#e89a00',fase:'Fase 2',desc:'Mais eventos e prazos curtos. Tudo passa pelo eSocial, que alimenta a DCTFWeb e o FGTS Digital.',r:`Admissão de empregados|evento|Até o dia anterior ao início|MEI SN LP LR|A|eSocial
+Coleta de variáveis da folha|mensal|Mensal|MEI SN LP LR|M|Portal do cliente, ponto
+Cálculo da folha de pagamento|mensal|Mensal|MEI SN LP LR|A|eSocial
+Pró-labore dos sócios|mensal|Mensal|SN LP LR|A|eSocial
+Fechamento da folha no eSocial (S-1299)|mensal|Dia 15|MEI SN LP LR|A|eSocial
+Encargos: INSS e IRRF (DARF da DCTFWeb)|mensal|Dia 20|SN LP LR|A|DCTFWeb
+FGTS Digital (GFD via Pix)|mensal|Dia 20|MEI SN LP LR|A|FGTS Digital
+Férias|evento|Aviso 30 dias antes|MEI SN LP LR|A|eSocial
+13º salário|anual|30/nov e 20/dez|MEI SN LP LR|A|eSocial
+Rescisão|evento|Pagamento em até 10 dias|MEI SN LP LR|A|eSocial, FGTS Digital
+Afastamentos e retornos|evento|Sob demanda|MEI SN LP LR|M|eSocial, INSS
+Saúde e segurança do trabalho (SST)|evento|Sob demanda|MEI SN LP LR|M|eSocial
+Benefícios e consignado|mensal|Mensal|MEI SN LP LR|M|eSocial, operadoras
+Convenção coletiva e reajustes|anual|Anual ou por evento|MEI SN LP LR|M|Sindicatos
+Pagamentos a autônomos (RPA)|evento|Sob demanda|MEI SN LP LR|A|eSocial
+Informe de rendimentos|anual|Fevereiro|MEI SN LP LR|A|eSocial
+Fiscalizações trabalhistas|evento|Sob demanda|MEI SN LP LR|B|DET`},
+ {id:'societario',nome:'Societário e Legalização',cor:'#e6261f',fase:'Fase 3',desc:'Menos volume e mais etapas em órgãos diferentes. O ganho é orquestrar o processo e vigiar vencimentos.',r:`Abertura de empresa|evento|Sob demanda|MEI SN LP LR|M|REDESIM, Junta Comercial
+Formalização e baixa de MEI|evento|Sob demanda|MEI|A|Portal do Empreendedor
+Alteração contratual|evento|Sob demanda|MEI SN LP LR|M|Junta, RFB, SEFAZ, prefeitura
+Transformação e desenquadramento de MEI|evento|Sob demanda|MEI SN|M|Junta, RFB
+Baixa de empresa|evento|Sob demanda|MEI SN LP LR|M|REDESIM
+Licenças e alvarás|anual|Anual ou por evento|MEI SN LP LR|B|Prefeitura, Bombeiros, Vigilância
+Opção e exclusão do Simples Nacional|anual|Último dia útil de janeiro|SN LP|M|Portal do Simples
+Certidões (CND, CRF, CNDT, estadual, municipal)|continua|Monitoramento semanal|MEI SN LP LR|A|RFB, PGFN, Caixa, TST
+Parcelamentos e transações tributárias|mensal|Parcelas mensais|MEI SN LP LR|M|e-CAC, Regularize
+Certificados digitais e procurações|anual|Renovação anual|MEI SN LP LR|A|ACs, e-CAC
+Livros e atas|anual|Até 30/abr|LP LR|M|Junta Comercial
+Registro de marca e cadastros especiais|evento|Sob demanda|MEI SN LP LR|B|INPI, conselhos, ANVISA`},
+ {id:'bpo',nome:'Financeiro e BPO',cor:'#0f8b8d',fase:'Fase 3',desc:'Principal fonte de receita adicional. Quando o escritório opera o financeiro, a contabilidade nasce conciliada.',r:`Contas a pagar (agendamento e aprovação)|continua|Diária|MEI SN LP LR|A|Bancos (API, CNAB), DDA
+Contas a receber e cobrança|continua|Diária|MEI SN LP LR|A|Bancos, Pix
+Emissão de notas fiscais pelo cliente|evento|Sob demanda|MEI SN LP LR|A|SEFAZ, emissor nacional NFS-e
+Conciliação financeira|continua|Diária|MEI SN LP LR|A|Bancos, adquirentes
+Fluxo de caixa e projeção|mensal|Semanal ou mensal|MEI SN LP LR|A|Portal do cliente
+Pagamento de folha e tributos|mensal|Mensal|MEI SN LP LR|A|Bancos
+Orçamento e análise de resultado|mensal|Mensal|SN LP LR|M|Interno
+Gestão de contratos recorrentes|mensal|Mensal|MEI SN LP LR|A|Interno`},
+ {id:'atendimento',nome:'Atendimento e Relacionamento',cor:'#d6127e',fase:'Fase 1',desc:'Onde o escritório perde mais horas sem cobrar. Portal com coleta estruturada e assistente com dados do próprio cliente.',r:`Onboarding de cliente|evento|Sob demanda|MEI SN LP LR|M|Interno, e-CAC
+Coleta de documentos com leitura por IA|mensal|Mensal|MEI SN LP LR|A|Portal, WhatsApp
+Envio de guias e relatórios|mensal|Mensal|MEI SN LP LR|A|Portal, e-mail, WhatsApp
+Chamados e dúvidas (assistente com IA)|continua|Diária|MEI SN LP LR|M|Portal, WhatsApp
+Avisos de prazos, pendências e mudanças legais|evento|Sob demanda|MEI SN LP LR|A|Portal, e-mail
+IRPF dos sócios e pessoas físicas|anual|Março a maio|MEI SN LP LR|M|RFB (PGD IRPF)
+Pesquisa de satisfação e retenção|trimestral|Trimestral|MEI SN LP LR|A|Interno`},
+ {id:'gestao',nome:'Gestão do Escritório',cor:'#5b6472',fase:'Fase 1',desc:'O que o dono do escritório usa para saber se cada cliente dá lucro e se nenhum prazo vai estourar.',r:`Calendário de obrigações e controle de prazos|continua|Diária|MEI SN LP LR|A|Interno
+Distribuição de carteira e fluxo de tarefas|mensal|Mensal|MEI SN LP LR|M|Interno
+Contratos e honorários|mensal|Mensal|MEI SN LP LR|A|Bancos (cobrança)
+Rentabilidade por cliente|mensal|Mensal|MEI SN LP LR|A|Interno
+Produtividade e qualidade da equipe|mensal|Mensal|MEI SN LP LR|A|Interno
+Controle de multas e responsabilidade|evento|Sob demanda|MEI SN LP LR|M|Interno
+Cofre de certificados e acessos|continua|Contínua|MEI SN LP LR|A|Interno
+LGPD e segurança da informação|continua|Contínua|MEI SN LP LR|M|Interno
+Base de conhecimento e atualização legislativa|continua|Semanal|MEI SN LP LR|M|Interno
+Comercial do escritório (propostas)|evento|Sob demanda|MEI SN LP LR|M|Interno`}
+];
+MODS.forEach(m=>{m.rot=m.r.split('\n').map((l,i)=>{const[n,p,pz,rg,a,o]=l.split('|');return{id:m.id+i,n,p,pz,rg:rg.split(' '),a,o,on:!(m.id==='bpo'&&i>5)}})});
+const PER={mensal:'Mensal',trimestral:'Trimestral',anual:'Anual',evento:'Por evento',continua:'Contínua (diária ou semanal)'};
+const AUT={A:'Alta',M:'Média',B:'Baixa'};
+const AUTD={A:'O sistema executa e o humano revisa só exceções',M:'O sistema prepara e o humano decide',B:'Trabalho analítico ou presencial, o sistema organiza'};
+
+/* ---------- tenants e clientes (fictícios) ---------- */
+const C=(n,cnpj,rg,cid,cart,resp,emp,st,stx,cons,cpf,soc)=>({n,cnpj,rg,cid,cart,resp,emp,st,stx,cons,cpf,soc});
+const TEN=[
+ {id:'hz',nome:'Horizonte Contabilidade',cid:'Campinas/SP',plano:'Enterprise',total:248,users:18,f:1,cl:[
+  C('Vértice Tecnologia e Serviços Ltda','41.237.118/0001-05','SN','Campinas/SP','Carteira B · Serviços','Rafael Lima',14,'ok','Em dia','ok','318.482.077-12','Paula Andrade Vieira'),
+  C('Padaria Trigo Fino Ltda','27.904.551/0001-83','SN','Valinhos/SP','Carteira A · Comércio','Bianca Souza',22,'warn','Extrato de out. não enviado','ok','205.611.948-30','Marcos Trigueiro'),
+  C('Casa Aroma Cosméticos Ltda','33.118.640/0001-27','SN','Campinas/SP','Carteira A · Comércio','Bianca Souza',6,'ok','Em dia','ok','441.090.338-05','Helena Duarte'),
+  C('Metalúrgica Serra Azul S.A.','08.552.913/0001-61','LR','Sumaré/SP','Carteira C · Indústria','Diego Martins',187,'bad','EFD ICMS/IPI com divergência no bloco K','ok','122.734.508-90','Otávio Serra'),
+  C('Clínica Bem Viver Ltda','19.430.276/0001-44','LP','Campinas/SP','Carteira B · Serviços','Rafael Lima',31,'ok','Em dia','ok','287.553.016-48','Dra. Lúcia Fontes'),
+  C('Transportes Rota Sul Ltda','12.876.004/0001-19','LP','Paulínia/SP','Carteira C · Indústria','Diego Martins',58,'ok','Em dia','pend','306.917.224-71','Edson Rocha'),
+  C('João Pereira Eletricista','52.310.987/0001-02','MEI','Hortolândia/SP','Carteira B · Serviços','Rafael Lima',1,'ok','Em dia','ok','390.228.415-63','João Pereira'),
+  C('Studio Lume Fotografia','48.775.320/0001-90','MEI','Campinas/SP','Carteira B · Serviços','Rafael Lima',0,'warn','88% do limite MEI de R$ 81 mil','ok','455.871.302-19','Carla Lume'),
+  C('Agro Campo Verde Ltda','05.661.482/0001-38','LR','Mogi Mirim/SP','Carteira C · Indústria','Diego Martins',74,'ok','Em dia','ok','098.315.766-04','Rogério Campos'),
+  C('Mercado Bom Preço Ltda','22.049.713/0001-56','SN','Indaiatuba/SP','Carteira A · Comércio','Bianca Souza',39,'bad','RBT12 em 92% do sublimite de R$ 3,6 mi','ok','233.604.981-77','Sandra Bom'),
+  C('Escola Pequeno Saber Ltda','30.887.145/0001-09','SN','Campinas/SP','Carteira B · Serviços','Rafael Lima',26,'ok','Em dia','ok','367.140.592-28','Ana Paula Reis'),
+  C('Construtora Alicerce Ltda','15.302.660/0001-74','LP','Campinas/SP','Carteira C · Indústria','Diego Martins',112,'warn','CND federal com pendência','pend','174.926.035-50','Gilberto Alves')]},
+ {id:'rm',nome:'Ribeiro & Matos Contadores',cid:'Belo Horizonte/MG',plano:'Business',total:131,users:9,f:.53,cl:[
+  C('Café Serra do Curral Ltda','36.410.228/0001-15','SN','Belo Horizonte/MG','Carteira A · Comércio','Tiago Ribeiro',12,'ok','Em dia','ok','512.330.876-21','Lívia Serrano'),
+  C('Minas Peças Automotivas Ltda','17.983.441/0001-60','LP','Contagem/MG','Carteira A · Comércio','Tiago Ribeiro',27,'warn','XML de entrada faltando (3 notas)','ok','601.442.118-09','Wagner Lopes'),
+  C('Instituto Ortopédico Pampulha Ltda','24.556.019/0001-33','LR','Belo Horizonte/MG','Carteira B · Serviços','Renata Matos',96,'ok','Em dia','ok','488.019.637-44','Dr. Fábio Nunes'),
+  C('Marcenaria Ipê Ltda','40.118.735/0001-82','SN','Betim/MG','Carteira C · Indústria','Renata Matos',9,'ok','Em dia','pend','533.208.914-60','Sérgio Ipê'),
+  C('Ana Lima Designer','50.772.103/0001-47','MEI','Belo Horizonte/MG','Carteira B · Serviços','Renata Matos',0,'ok','Em dia','ok','620.115.437-08','Ana Lima'),
+  C('Laticínios Vale Verde S.A.','03.229.870/0001-91','LR','Sete Lagoas/MG','Carteira C · Indústria','Tiago Ribeiro',143,'bad','DCTFWeb de out. não transmitida','ok','215.774.360-32','Henrique Vale')]},
+ {id:'cc',nome:'Contas Claras Assessoria',cid:'Curitiba/PR',plano:'Starter',total:76,users:5,f:.31,cl:[
+  C('Pinheiral Software Ltda','45.630.192/0001-26','SN','Curitiba/PR','Carteira B · Serviços','Camila Becker',18,'ok','Em dia','ok','711.093.524-15','Pedro Pinheiro'),
+  C('Ervas do Sul Comércio Ltda','29.115.804/0001-70','SN','São José dos Pinhais/PR','Carteira A · Comércio','Camila Becker',5,'warn','Notas de despesa pendentes','ok','702.556.183-99','Iara Mendes'),
+  C('Logística Araucária Ltda','11.904.367/0001-58','LP','Araucária/PR','Carteira C · Indústria','Camila Becker',64,'ok','Em dia','ok','690.441.287-03','Klaus Weber'),
+  C('Marcos Ferreira Encanador','53.008.241/0001-11','MEI','Curitiba/PR','Carteira B · Serviços','Camila Becker',0,'ok','Em dia','pend','715.320.946-87','Marcos Ferreira'),
+  C('Têxtil Paraná S.A.','06.884.519/0001-42','LR','Ponta Grossa/PR','Carteira C · Indústria','Camila Becker',210,'ok','Em dia','ok','644.180.732-26','Beatriz Kowalski')]}
+];
+const ROLES={
+ socio:{n:'Sócio-administrador',p:'MC',who:'Marina Costa',mods:MODS.map(m=>m.id),pages:'all',cart:null,mask:false},
+ fiscal:{n:'Analista fiscal',p:'RL',who:'Rafael Lima',mods:['fiscal','atendimento'],pages:['painel','clientes','das','agenda'],cart:'Carteira B · Serviços',mask:true},
+ dp:{n:'Analista de DP',p:'JP',who:'Juliana Prado',mods:['dp'],pages:['painel','clientes','agenda'],cart:'emp',mask:true}
+};
+
+const S={t:0,role:'socio',page:'painel',mod:'fiscal',flt:{rg:'',p:'',a:'',q:''},cq:'',crg:'',das:{step:0,sel:0,exc:false,ok:false,run:false},conn:'sefaz',calSel:21,audit:[],revealed:{}};
+const now=()=>{const d=new Date(2026,10,30,9,12+S.audit.length);return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+function audit(acao,obj,res){S.audit.unshift({h:now(),u:ROLES[S.role].who,r:ROLES[S.role].n,acao,obj,res:res||'Permitido',ip:'177.32.18.'+(40+S.audit.length%9)})}
+[['Login com MFA','Portal','Permitido','Marina Costa'],['Download de XML (412 arquivos)','Vértice Tecnologia','Permitido','Rafael Lima'],['Tentativa de abrir folha','Metalúrgica Serra Azul','Negado: fora da carteira','Rafael Lima'],['Renovação de certificado A1','Casa Aroma Cosméticos','Permitido','Bianca Souza'],['Exportação de dados do titular (LGPD)','Studio Lume Fotografia','Permitido','Marina Costa']].forEach((a,i)=>S.audit.push({h:'30/11/2026 0'+(8-Math.floor(i/2))+':'+(50-i*9),u:a[3],r:a[3]==='Marina Costa'?'Sócio-administrador':'Analista',acao:a[0],obj:a[1],res:a[2],ip:'177.32.18.'+(31+i)}));
+
+const T=()=>TEN[S.t];
+const R=()=>ROLES[S.role];
+function visClients(){const r=R();return T().cl.filter(c=>!r.cart||(r.cart==='emp'?c.emp>0:c.cart===r.cart))}
+const can=p=>R().pages==='all'||R().pages.includes(p)||(p.startsWith('modulo-')&&R().mods.includes(p.slice(7)));
+const sc=n=>Math.max(1,Math.round(n*T().f));
+function toast(m){const h=$('#toastHost');h.innerHTML=`<div class="toast" role="status">${m}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>h.innerHTML='',2800)}
+const stTag=(s,x)=>`<span class="tag ${s==='ok'?'t-ok':s==='warn'?'t-warn':'t-bad'}">${x}</span>`;
+const regs=(rg,all)=>(all||['MEI','SN','LP','LR']).map(k=>`<span class="reg ${rg.includes(k)?'on':''}">${k}</span>`).join('');
+const autoB=a=>`<span class="auto ${a}" title="${AUTD[a]}"><i></i><i></i><i></i>&nbsp;${AUT[a]}</span>`;
+
+/* ---------- prazos de dezembro/2026 ---------- */
+const EV=[
+ {d:10,n:'ISS municipal (exemplo)',m:'fiscal',q:58,local:1},
+ {d:14,n:'EFD-Contribuições (out.)',m:'fiscal',q:31},
+ {d:15,n:'EFD-Reinf',m:'fiscal',q:61},{d:15,n:'DCTFWeb',m:'fiscal',q:96},{d:15,n:'eSocial S-1299',m:'dp',q:104},
+ {d:18,n:'FGTS Digital',m:'dp',q:104,nota:'Dia 20 cai no domingo: antecipado'},{d:18,n:'DARF DCTFWeb',m:'dp',q:96,nota:'Antecipado para o dia útil anterior'},{d:18,n:'13º salário, 2ª parcela',m:'dp',q:104,nota:'Dia 20 cai no domingo: antecipado'},
+ {d:21,n:'DAS (PGDAS-D)',m:'fiscal',q:142,nota:'Dia 20 cai no domingo: prorrogado'},{d:21,n:'DAS-MEI',m:'fiscal',q:38},
+ {d:28,n:'DeSTDA',m:'fiscal',q:27},
+ {d:9,n:'Vencimento de certificado A1 (3)',m:'societario',q:3},{d:4,n:'Pagamento de férias coletivas',m:'dp',q:7}
+];
+const modOf=id=>MODS.find(m=>m.id===id);
+
+/* ---------- navegação ---------- */
+function nav(){
+ const r=R(),ms=MODS.filter(m=>r.mods.includes(m.id));
+ const it=(h,ic,l,c)=>can(h)?`<a href="#${h}" class="${S.page===h||(h==='modulo-'+S.mod&&S.page==='modulo')?'on':''}"><span class="ico">${ic}</span>${l}${c?`<span class="cnt">${c}</span>`:''}</a>`:'';
+ $('#nav').innerHTML=it('painel','◧','Painel')+it('clientes','☷','Clientes',visClients().length===T().cl.length?T().total:visClients().length)+it('agenda','▦','Agenda de prazos')+it('das','➜','Fluxo DAS ponta a ponta')
+  +`<div class="nav-h">Módulos</div>`+ms.map(m=>`<a href="#modulo-${m.id}" class="${S.page==='modulo'&&S.mod===m.id?'on':''}"><span class="dot" style="color:${m.cor};background:${m.cor}"></span>${m.nome}<span class="cnt">${m.rot.length}</span></a>`).join('')
+  +(r.pages==='all'?`<div class="nav-h">Administração</div>`+it('seguranca','⛨','Segurança e LGPD')+it('config','⚙','Configurações e conectores'):'');
+}
+function chrome(){
+ $('#tenantSel').innerHTML=TEN.map((t,i)=>`<option value="${i}" ${i===S.t?'selected':''}>${t.nome}</option>`).join('');
+ $('#tenantMeta').textContent=`${T().cid} · plano ${T().plano} · ${T().users} usuários`;
+ $('#roleSel').innerHTML=Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${k===S.role?'selected':''}>${v.who} · ${v.n}</option>`).join('');
+ $('#avatar').textContent=R().p;
+ nav();
+}
+const TITLES={painel:'Painel',clientes:'Clientes',agenda:'Agenda de prazos',das:'Fluxo DAS',seguranca:'Segurança e LGPD',config:'Configurações e conectores'};
+function route(){
+ let h=(location.hash||'#painel').slice(1);
+ if(h.startsWith('modulo-')){S.mod=h.slice(7);if(!modOf(S.mod))S.mod='fiscal';S.page='modulo'}else S.page=TITLES[h]?h:'painel';
+ const key=S.page==='modulo'?'modulo-'+S.mod:S.page;
+ if(!can(key)){S.page='painel'}
+ $('#crumb').innerHTML=`${T().nome} › <b>${S.page==='modulo'?modOf(S.mod).nome:TITLES[S.page]}</b>`;
+ nav();$('#side').classList.remove('open');
+ ({painel,clientes,agenda,das,seguranca,config,modulo})[S.page]();
+ window.scrollTo(0,0);
+}
+const restricted=()=>R().cart?`<div class="banner info">🔒 <div>Visão restrita pelo perfil <b>${R().n}</b>: ${visClients().length} de ${T().cl.length} clientes da amostra e só os módulos ${R().mods.map(id=>modOf(id).nome).join(', ')}. Dados pessoais aparecem mascarados.</div></div>`:'';
+
+/* ---------- Painel ---------- */
+function painel(){
+ const tot=sc(1312),ent=Math.round(tot*.873),risk=sc(9),exc=sc(23);
+ const mrows=MODS.filter(m=>R().mods.includes(m.id)).map((m,i)=>{const b=[[.78,.12,.07,.03],[.64,.22,.1,.04],[.71,.15,.09,.05],[.55,.25,.12,.08],[.82,.1,.05,.03],[.74,.16,.07,.03],[.69,.21,.07,.03]][MODS.indexOf(m)];const q=sc([420,180,310,48,96,170,88][MODS.indexOf(m)]);return`<div class="mrow"><a href="#modulo-${m.id}" style="color:var(--ink);text-decoration:none;font-weight:600"><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${m.cor};margin-right:6px"></span>${m.nome.split(' ')[0]}</a><div class="bar">${b.map((v,j)=>`<span style="width:${v*100}%;background:${['var(--blue)','color-mix(in srgb,var(--blue) 30%,var(--soft))','var(--amber)','var(--red)'][j]}"></span>`).join('')}</div><span class="small mute" style="text-align:right">${fmt(q)}</span></div>`}).join('');
+ const days=[30,...Array.from({length:31},(_,i)=>i+1)];
+ const grp={};EV.filter(e=>R().mods.includes(e.m)).forEach(e=>{(grp[e.d]=grp[e.d]||[]).push(e)});
+ const pos=d=>d===30&&false?0:((d===30?0:d)/31*100);
+ const keys=Object.keys(grp).map(Number).sort((a,b)=>a-b);
+ const metro=`<div class="metro"><div class="track"></div>
+  <div class="st today" style="left:0%;width:20px;height:20px"></div><div class="lb ab" style="left:0;width:70px;text-align:left;transform:none"><b>Hoje</b>30/nov</div>
+  ${keys.map((d,i)=>{const e=grp[d],q=e.reduce((s,x)=>s+x.q,0),sz=14+Math.min(16,Math.sqrt(sc(q))*1.2);return`<div class="st" style="left:${pos(d)}%;width:${sz}px;height:${sz}px;border-color:${modOf(e[0].m).cor}"></div><div class="lb ${i%2?'ab':'be'}" style="left:${pos(d)}%"><b>${d}/12</b>${e.slice(0,2).map(x=>x.n.replace(/ \(.+\)/,'')).join(', ')}${e.length>2?' +'+(e.length-2):''}</div>`}).join('')}</div>`;
+ const alerts=[
+  ['bad','Metalúrgica Serra Azul','EFD ICMS/IPI com divergência no bloco K. Prazo em 12 dias.'],
+  ['warn','Mercado Bom Preço','RBT12 em 92% do sublimite de R$ 3,6 milhões. ICMS e ISS sairão do DAS se passar.'],
+  ['warn','3 certificados A1','Vencem em 9/12. Cliente já foi avisado por WhatsApp em 25/11.'],
+  ['warn','Construtora Alicerce','CND federal com pendência. Débito de PIS de ago. localizado no e-CAC.'],
+  ['ok','Caixas postais','Nenhuma intimação nova no e-CAC e nos DTEs desde a varredura de hoje, 06:00.']];
+ $('#view').innerHTML=`${restricted()}
+ <div class="row" style="align-items:flex-end;margin-bottom:16px"><div><h1>Dezembro começa com 87% de novembro entregue</h1><p class="lead" style="margin:0">${T().nome} · ${fmt(T().total)} clientes ativos · competência 11/2026</p></div><div class="sp"></div><a class="btn pri" href="#das">Ver fluxo DAS</a></div>
+ <div class="kpis">
+  <div class="kpi"><div class="l">Obrigações do mês</div><div class="v">${fmt(tot)}</div><div class="d mute">${MODS.length} módulos</div></div>
+  <div class="kpi"><div class="l">Entregues</div><div class="v">${fmt(ent)}</div><div class="d up">▲ 6 p.p. sobre outubro</div></div>
+  <div class="kpi"><div class="l">Executadas sem intervenção</div><div class="v">71%</div><div class="d up">▲ 9 p.p. desde a fase 1</div></div>
+  <div class="kpi"><div class="l">Exceções para revisar</div><div class="v">${exc}</div><div class="d mute">média de 4 min cada</div></div>
+  <div class="kpi"><div class="l">Em risco de atraso</div><div class="v dn">${risk}</div><div class="d dn">prazo em até 5 dias</div></div>
+ </div>
+ <div class="card" style="margin-bottom:16px"><div class="row"><h2 style="margin:0">Linha de prazos até o fim de dezembro</h2><div class="sp"></div><a href="#agenda" class="small">Abrir agenda</a></div><p class="small mute" style="margin:4px 0 0">Tamanho da estação proporcional ao número de clientes com a obrigação. Cor indica o módulo.</p><div class="scroll"><div style="min-width:560px;padding:0 40px">${metro}</div></div></div>
+ <div class="grid g2">
+  <div class="card"><h2>Andamento por módulo</h2>${mrows}<div class="legend"><span><i style="background:var(--blue)"></i>Entregue</span><span><i style="background:color-mix(in srgb,var(--blue) 35%,var(--soft))"></i>Em execução</span><span><i style="background:var(--amber)"></i>Aguardando cliente</span><span><i style="background:var(--red)"></i>Atrasado</span><span>Número = tarefas no mês</span></div></div>
+  <div class="card"><h2>Alertas que pedem decisão</h2><div class="list">${alerts.map(a=>`<div class="li">${stTag(a[0],a[0]==='ok'?'OK':a[0]==='bad'?'Crítico':'Atenção')}<div><b>${a[1]}</b><div class="small mute">${a[2]}</div></div></div>`).join('')}</div></div>
+ </div>`;
+}
+
+/* ---------- Clientes ---------- */
+function clientes(){
+ const r=R(),list=visClients().filter(c=>(!S.crg||c.rg===S.crg)&&(!S.cq||c.n.toLowerCase().includes(S.cq.toLowerCase())||c.cnpj.includes(S.cq)));
+ $('#view').innerHTML=`${restricted()}<h1>Clientes</h1><p class="lead">Cada cliente é um espaço isolado dentro do escritório: documentos, acessos, certificados e conectores ficam separados, e só a equipe da carteira enxerga.</p>
+ <div class="filters"><input class="search" id="cq" placeholder="Buscar por nome ou CNPJ" value="${S.cq}"><div><div class="seg" id="crg">${['','MEI','SN','LP','LR'].map(k=>`<button data-v="${k}" class="${S.crg===k?'on':''}">${k||'Todos'}</button>`).join('')}</div></div><div class="sp"></div><span class="small mute">${list.length} exibidos · amostra de ${fmt(r.cart?list.length:T().total)}</span><button class="btn" onclick="return false" id="newC">+ Novo cliente</button></div>
+ <div class="card" style="padding:4px 8px"><div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>CNPJ</th><th>Regime</th><th>Carteira</th><th>Responsável</th><th>Empregados</th><th>LGPD</th><th>Situação</th></tr></thead><tbody>
+ ${list.map(c=>`<tr class="click" data-i="${T().cl.indexOf(c)}"><td data-l="Cliente"><b>${c.n}</b><div class="small mute">${c.cid}</div></td><td data-l="CNPJ" class="mask" style="white-space:nowrap">${c.cnpj}</td><td data-l="Regime"><span class="reg on">${c.rg}</span></td><td data-l="Carteira" class="small">${c.cart}</td><td data-l="Responsável" class="small">${c.resp}</td><td data-l="Empregados">${c.emp}</td><td data-l="LGPD">${c.cons==='ok'?'<span class="tag t-ok">Termo assinado</span>':'<span class="tag t-warn">Termo pendente</span>'}</td><td data-l="Situação">${stTag(c.st,c.stx)}</td></tr>`).join('')||'<tr><td colspan="8" class="mute">Nenhum cliente com esse filtro.</td></tr>'}
+ </tbody></table></div></div>`;
+ $('#cq').oninput=e=>{S.cq=e.target.value;const p=e.target.selectionStart;clientes();const q=$('#cq');q.focus();q.setSelectionRange(p,p)};
+ $('#crg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.crg=b.dataset.v;clientes()};
+ $('#newC').onclick=()=>toast('No produto, o onboarding gera o calendário de obrigações a partir do regime, CNAE, UF e município.');
+ document.querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>drawer(+tr.dataset.i));
+}
+function drawer(i){
+ const c=T().cl[i],r=R(),key=S.t+'-'+i,rev=S.revealed[key];
+ audit('Visualização de cadastro',c.n);
+ const cpf=rev?c.cpf:c.cpf.replace(/^(\d{3})\.(\d{3})\.(\d{3})-(\d{2})$/,'***.$2.***-**');
+ const ob=EV.filter(e=>(c.rg==='MEI'?['DAS-MEI'].includes(e.n):c.rg==='SN'?!e.n.startsWith('DAS-MEI')&&!e.n.startsWith('EFD-Contrib'):!e.n.startsWith('DAS')&&e.n!=='DeSTDA')&&(c.emp>0||e.m!=='dp')&&e.m!=='societario').slice(0,6);
+ const mods=c.rg==='MEI'?['fiscal','atendimento']:c.emp>50?['fiscal','contabil','dp','atendimento','bpo']:['fiscal','contabil','dp','atendimento'];
+ $('#drawerHost').innerHTML=`<div class="drawer" id="dr"><div class="pane" role="dialog" aria-label="${c.n}">
+  <div class="row"><span class="reg on">${c.rg}</span>${stTag(c.st,c.stx)}<div class="sp"></div><button class="btn" id="drx">Fechar</button></div>
+  <h2 style="font-size:24px;margin:12px 0 4px">${c.n}</h2><div class="mute small">${c.cnpj} · ${c.cid}</div>
+  <div class="sec"><h3>Cadastro</h3><dl class="kv"><dt>Carteira</dt><dd>${c.cart}</dd><dt>Responsável</dt><dd>${c.resp}</dd><dt>Empregados</dt><dd>${c.emp}</dd><dt>Módulos contratados</dt><dd>${mods.map(m=>`<span class="tag" style="margin:0 4px 4px 0"><span style="width:8px;height:8px;border-radius:50%;background:${modOf(m).cor}"></span>${modOf(m).nome}</span>`).join('')}</dd><dt>Certificado A1</dt><dd>No cofre, válido até ${i%3?'14/08/2027':'09/12/2026'} ${i%3?'':'<span class="tag t-warn">vence em 9 dias</span>'}</dd><dt>Procuração e-CAC</dt><dd>Ativa</dd></dl></div>
+  <div class="sec"><h3>Dados pessoais e LGPD</h3><dl class="kv"><dt>Sócio responsável</dt><dd>${c.soc}</dd><dt>CPF</dt><dd><span class="mask">${cpf}</span> ${r.mask?'<span class="tag">mascarado pelo perfil</span>':rev?'<span class="tag t-blue">revelado e registrado</span>':'<button class="btn" id="rev" style="padding:3px 10px;font-size:13px">Revelar</button>'}</dd><dt>Base legal</dt><dd>Execução de contrato e obrigação legal (art. 7º, II e V)</dd><dt>Termo de tratamento</dt><dd>${c.cons==='ok'?'Assinado em 12/03/2026':'<span class="tag t-warn">Pendente de assinatura</span>'}</dd><dt>Consentimento para IA</dt><dd>${c.cons==='ok'?'Concedido: leitura de documentos e assistente':'Não concedido: funções de IA desligadas'}</dd><dt>Retenção</dt><dd>Documentos fiscais por 5 anos após o encerramento do exercício; folha conforme legislação trabalhista</dd></dl></div>
+  <div class="sec"><h3>Obrigações de dezembro</h3><div class="list">${ob.map(e=>`<div class="li"><div class="when">${e.d}/12</div><div><b>${e.n}</b><div class="small mute">${modOf(e.m).nome}</div></div></div>`).join('')}</div></div>
+ </div></div>`;
+ $('#dr').onclick=e=>{if(e.target.id==='dr'||e.target.id==='drx')$('#drawerHost').innerHTML=''};
+ const rb=$('#rev');if(rb)rb.onclick=()=>{S.revealed[key]=1;audit('Revelação de CPF (justificativa: conferência de IRPF)',c.n);toast('Acesso ao dado pessoal registrado na trilha de auditoria.');drawer(i)};
+}
+
+/* ---------- Módulo ---------- */
+function modulo(){
+ const m=modOf(S.mod),f=S.flt;
+ const rows=m.rot.filter(r=>(!f.rg||r.rg.includes(f.rg))&&(!f.p||r.p===f.p)&&(!f.a||r.a===f.a)&&(!f.q||r.n.toLowerCase().includes(f.q.toLowerCase())));
+ const nA=m.rot.filter(r=>r.a==='A').length;
+ const seg=(id,opts,cur)=>`<div class="seg" data-f="${id}">${opts.map(([v,l])=>`<button data-v="${v}" class="${cur===v?'on':''}">${l}</button>`).join('')}</div>`;
+ $('#view').innerHTML=`${restricted()}<div class="row" style="align-items:flex-start;gap:16px"><div style="flex:1 1 420px"><div class="row" style="gap:8px;margin-bottom:6px"><span style="width:14px;height:14px;border-radius:50%;background:${m.cor}"></span><span class="tag">${m.fase}</span></div><h1>${m.nome}</h1><p class="lead">${m.desc}</p></div>
+  <div class="kpis" style="flex:1 1 380px;margin:0"><div class="kpi"><div class="l">Rotinas</div><div class="v">${m.rot.length}</div></div><div class="kpi"><div class="l">Automação alta</div><div class="v">${Math.round(nA/m.rot.length*100)}%</div></div><div class="kpi"><div class="l">Ativas no escritório</div><div class="v">${m.rot.filter(r=>r.on).length}</div></div></div></div>
+ <div class="filters">
+  <div><span class="flabel">Regime</span>${seg('rg',[['','Todos'],['MEI','MEI'],['SN','SN'],['LP','LP'],['LR','LR']],f.rg)}</div>
+  <div><span class="flabel">Periodicidade</span>${seg('p',[['','Todas'],['mensal','Mensal'],['trimestral','Trimestral'],['anual','Anual'],['evento','Por evento'],['continua','Contínua']],f.p)}</div>
+  <div><span class="flabel">Automação</span>${seg('a',[['','Todas'],['A','Alta'],['M','Média'],['B','Baixa']],f.a)}</div>
+  <div><span class="flabel">Buscar</span><input class="search" id="mq" style="width:190px" value="${f.q}" placeholder="Nome da rotina"></div>
+ </div>
+ <div class="card" style="padding:4px 8px"><div class="scroll"><table class="stack"><thead><tr><th>Rotina</th><th>Periodicidade e prazo</th><th>Regimes</th><th>Automação</th><th>Órgãos e sistemas</th><th>Ativa</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td data-l="Rotina"><b>${r.n}</b>${r.n.startsWith('Apuração e emissão do DAS')?' <a href="#das" class="small">ver fluxo</a>':''}</td><td data-l="Periodicidade">${PER[r.p].split(' (')[0]}<div class="small mute">${r.pz}</div></td><td data-l="Regimes" style="white-space:nowrap">${regs(r.rg)}</td><td data-l="Automação">${autoB(r.a)}</td><td data-l="Órgãos" class="small">${r.o}</td><td data-l="Ativa"><label class="chk" style="padding:0"><input type="checkbox" data-r="${r.id}" ${r.on?'checked':''} aria-label="Ativar ${r.n}"></label></td></tr>`).join('')||'<tr><td colspan="6" class="mute">Nenhuma rotina com esses filtros.</td></tr>'}
+ </tbody></table></div></div>
+ <div class="legend" style="margin-top:12px">${Object.keys(AUT).map(k=>`<span>${autoB(k)}: ${AUTD[k]}</span>`).join('')}</div>`;
+ document.querySelectorAll('.seg[data-f]').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;S.flt[s.dataset.f]=b.dataset.v;modulo()});
+ $('#mq').oninput=e=>{S.flt.q=e.target.value;const p=e.target.selectionStart;modulo();const q=$('#mq');q.focus();q.setSelectionRange(p,p)};
+ document.querySelectorAll('input[data-r]').forEach(x=>x.onchange=()=>{const r=m.rot.find(r=>r.id===x.dataset.r);r.on=x.checked;audit((x.checked?'Ativação':'Desativação')+' de rotina',r.n);toast(`${r.n}: ${x.checked?'ativada':'desativada'} para ${T().nome}.`)});
+}
+
+/* ---------- Fluxo DAS ---------- */
+const D={rbt12:1428600,rpa:132450,fs12:431200,iss:28300,xml:{nfse:182,nfe:236,canc:3,dup:1}};
+const A3=[[180000,.06,0],[360000,.112,9360],[720000,.135,17640],[1800000,.16,35640],[3600000,.21,125640],[4800000,.33,648000]];
+const A5=[[180000,.155,0],[360000,.18,4500],[720000,.195,9900],[1800000,.205,17100],[3600000,.23,62100],[4800000,.305,540000]];
+const fx=(t,r)=>t.findIndex(f=>r<=f[0]);
+const ef=(t,r)=>{const f=t[fx(t,r)];return(r*f[1]-f[2])/r};
+const STN=[['Captura','SEFAZ e ADN'],['Validação','Cancelas e sequência'],['Segregação','Anexos e retenções'],['Alíquota','RBT12 e Fator R'],['Limites','Sublimite e teto'],['PGDAS-D','Declaração e guia'],['Entrega','Cliente e baixa']];
+function das(){
+ const s=S.das,fr=D.fs12/D.rbt12,e3=ef(A3,D.rbt12),e5=ef(A5,D.rbt12),i=fx(A3,D.rbt12),bruto=D.rpa*e3,issr=D.iss*e3*.335,guia=bruto-issr,econ=D.rpa*(e5-e3);
+ const pw=s.step>=6?86:(s.step/6)*86;
+ const det=[
+ ()=>`<h3>1. Captura das notas da competência 11/2026</h3><p class="small mute">Busca automática pela distribuição DF-e da SEFAZ com o certificado A1 do cliente (no cofre) e pelo Ambiente de Dados Nacional da NFS-e. Executada diariamente às 06:00.</p><div class="kpis"><div class="kpi"><div class="l">NFS-e emitidas</div><div class="v">${D.xml.nfse}</div></div><div class="kpi"><div class="l">NF-e emitidas</div><div class="v">${D.xml.nfe}</div></div><div class="kpi"><div class="l">NF-e recebidas</div><div class="v">57</div></div><div class="kpi"><div class="l">Total de XML</div><div class="v">${D.xml.nfse+D.xml.nfe+57}</div></div></div><div class="log">06:00:02 Conectado a SEFAZ-SP DF-e (NSU 000.418.229)\n06:00:09 236 NF-e baixadas, 57 recebidas com manifestação de ciência\n06:00:14 ADN NFS-e: 182 notas de serviço\n06:00:15 XML gravados no hub de documentos (hash SHA-256 por arquivo)</div>`,
+ ()=>`<h3>2. Validação</h3><p class="small mute">O sistema confere canceladas, denegadas, duplicadas e a sequência numérica. Só o que foge das regras vai para revisão humana.</p><table class="calc"><tr><td>Notas canceladas excluídas da receita</td><td>${D.xml.canc}</td></tr><tr><td>XML duplicado descartado</td><td>${D.xml.dup}</td></tr><tr><td>Notas fora do período</td><td>0</td></tr><tr><td>Lacunas na numeração de NFS-e</td><td>${s.ok?'0':'1'}</td></tr></table>${s.ok?`<div class="banner info" style="margin-top:12px">✓ Exceção resolvida por ${R().who}: NFS-e nº 4.512 confirmada como não emitida (numeração pulada pelo emissor do cliente).</div>`:`<div class="banner" style="margin-top:12px">⚠ <div><b>Exceção para revisão.</b> A NFS-e nº 4.512 não foi localizada no ADN, entre a 4.511 e a 4.513.<div class="row" style="margin-top:8px"><button class="btn pri" id="exOk">Confirmar: número não utilizado</button><button class="btn" id="exAsk">Pedir ao cliente pelo WhatsApp</button></div></div></div>`}`,
+ ()=>`<h3>3. Segregação das receitas</h3><p class="small mute">Separação por anexo e por natureza, com marcação do que reduz a base no PGDAS-D.</p><div class="scroll"><table class="calc"><tr><th>Natureza</th><th>Anexo</th><th style="text-align:right">Receita</th></tr><tr><td>Desenvolvimento de software sob encomenda (CNAE 6201-5/01)</td><td>V ou III (Fator R)</td><td>${brl(D.rpa-D.iss)}</td></tr><tr><td>Mesmo serviço, com ISS retido pelo tomador</td><td>V ou III (Fator R)</td><td>${brl(D.iss)}</td></tr><tr class="tot"><td>Receita bruta do período (RPA)</td><td></td><td>${brl(D.rpa)}</td></tr></table></div><p class="small mute">Notas de revenda, monofásico e ICMS-ST: nenhuma nesta competência.</p>`,
+ ()=>`<h3>4. Alíquota efetiva e Fator R</h3><div class="grid g2e"><div><table class="calc"><tr><td>RBT12 (receita dos últimos 12 meses)</td><td>${brl(D.rbt12)}</td></tr><tr><td>Folha dos últimos 12 meses (FS12)</td><td>${brl(D.fs12)}</td></tr><tr><td>Fator R = FS12 ÷ RBT12</td><td><b>${pct(fr)}</b></td></tr><tr><td>Resultado</td><td>${fr>=.28?'≥ 28%, tributa pelo Anexo III':'Anexo V'}</td></tr><tr><td>Faixa ${i+1}: nominal ${pct(A3[i][1],1)}, dedução ${brl(A3[i][2])}</td><td></td></tr><tr class="tot"><td>Alíquota efetiva</td><td>${pct(e3)}</td></tr></table><p class="small mute">(RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12</p></div><div class="card" style="background:var(--green-soft);border:0"><div class="small">Economia do Fator R no mês</div><div class="big" style="color:var(--green)">${brl(econ)}</div><p class="small" style="margin:6px 0 0">No Anexo V a alíquota efetiva seria ${pct(e5)}. O sistema avisa se a folha projetada para os próximos meses ameaçar ficar abaixo de 28%.</p></div></div>`,
+ ()=>{const sub=D.rbt12/3600000,teto=D.rbt12/4800000;return`<h3>5. Checagem de limites</h3><div class="grid g2e"><div><b>Sublimite de R$ 3,6 milhões</b><div class="meter"><span style="width:${sub*100}%;background:var(--green)"></span></div><div class="small mute">${pct(sub,1)} usado. Acima dele, ICMS e ISS são pagos por fora do DAS.</div></div><div><b>Teto de R$ 4,8 milhões</b><div class="meter"><span style="width:${teto*100}%;background:var(--green)"></span></div><div class="small mute">${pct(teto,1)} usado. Acima dele, exclusão do Simples.</div></div></div><p class="small" style="margin-top:14px">Regra de alerta: aviso ao responsável em 80% e ao sócio em 90% (veja o caso do Mercado Bom Preço no painel).</p>`},
+ ()=>`<h3>6. PGDAS-D e guia</h3><div class="grid g2e"><table class="calc"><tr><td>RPA × alíquota efetiva</td><td>${brl(bruto)}</td></tr><tr><td>(−) parcela de ISS sobre receita com retenção (33,5% da alíquota)</td><td>−${brl(issr)}</td></tr><tr class="tot"><td>Valor do DAS</td><td>${brl(guia)}</td></tr></table><div><dl class="kv" style="grid-template-columns:120px minmax(0,1fr)"><dt>Recibo PGDAS-D</dt><dd class="mask">0726.1130.4412.0918</dd><dt>Nº do documento</dt><dd class="mask">07.20.26334.7781520-4</dd><dt>Vencimento</dt><dd><b>21/12/2026</b> <span class="small mute">(dia 20 é domingo, prorrogado ao dia útil seguinte)</span></dd><dt>Memória de cálculo</dt><dd><a href="#das" onclick="return false">memoria-das-11-2026.pdf</a></dd></dl></div></div>`,
+ ()=>`<h3>7. Entrega ao cliente e baixa</h3><div class="grid g2e"><div class="wa"><div class="small mute" style="margin-bottom:6px">WhatsApp · Horizonte Contabilidade</div><div class="b">Olá, Paula! O DAS de novembro da Vértice Tecnologia está pronto: <b>${brl(guia)}</b>, vencimento 21/12. Guia, código Pix e memória de cálculo no portal. Responda 1 para receber o PDF aqui.<div class="small mute" style="text-align:right">09:41 ✓✓</div></div></div><div class="list"><div class="li"><span class="tag t-ok">Enviado</span><div>WhatsApp e e-mail às 09:41</div></div><div class="li"><span class="tag t-ok">Lido</span><div>Confirmação de leitura às 10:02</div></div><div class="li"><span class="tag t-warn">Aguardando</span><div>Baixa automática quando o pagamento aparecer no extrato ou no e-CAC. Lembrete em D-3 se não pago.</div></div></div></div>`
+ ];
+ $('#view').innerHTML=`${restricted()}<div class="row" style="align-items:flex-end"><div><h1>DAS de novembro, ponta a ponta</h1><p class="lead" style="margin:0">Vértice Tecnologia e Serviços Ltda · Simples Nacional · competência 11/2026 · automação Alta: o sistema executa e a equipe só revisa exceções.</p></div><div class="sp"></div><div class="row"><button class="btn" id="dReset">Reiniciar</button><button class="btn pri" id="dRun" ${s.run||s.step>=6&&s.ok?'disabled':''}>${s.step>=6?'Fluxo concluído':s.exc&&!s.ok?'Resolva a exceção':'Executar fluxo'}</button></div></div>
+ <div class="card" style="margin:18px 0 16px;padding:22px 12px 16px"><div class="scroll"><div class="line-das"><div class="stations">
+  <div class="prog" style="width:${pw}%"></div>
+  <svg class="train" style="left:${7+pw}%" viewBox="0 0 30 24" aria-hidden="true"><rect x="2" y="2" width="26" height="18" rx="6" fill="var(--gold)"/><rect x="6" y="6" width="8" height="6" rx="1.5" fill="var(--bg)"/><rect x="16" y="6" width="8" height="6" rx="1.5" fill="var(--bg)"/><circle cx="9" cy="21" r="2.5" fill="var(--ink)"/><circle cx="21" cy="21" r="2.5" fill="var(--ink)"/></svg>
+  ${STN.map((t,k)=>{const cl=k<s.step||(k===6&&s.step>=6&&s.ok)?'done':k===1&&s.exc&&!s.ok?'exc':k===s.step?'cur':'';return`<button class="stn ${cl} ${k===s.sel?'sel':''}" data-k="${k}"><div class="c">${cl==='done'?'✓':cl==='exc'?'!':k+1}</div><div class="n">${t[0]}</div><div class="s">${t[1]}</div></button>`}).join('')}
+ </div></div></div></div>
+ <div class="grid g2"><div class="card" id="det">${det[s.sel]()}</div>
+ <div class="card"><h3>Resumo da execução</h3><table class="calc"><tr><td>XML processados</td><td>${D.xml.nfse+D.xml.nfe+57}</td></tr><tr><td>Exceções</td><td>1 ${s.ok?'(resolvida)':''}</td></tr><tr><td>Tempo de máquina</td><td>${s.step>=6?'3 min 12 s':'em curso'}</td></tr><tr><td>Tempo humano</td><td>${s.ok?'≈ 2 min':'—'}</td></tr><tr class="tot"><td>Valor do DAS</td><td>${s.step>=5?brl(guia):'—'}</td></tr></table><p class="small mute" style="margin-top:12px">Feito à mão, esse fluxo leva de 40 a 60 minutos por cliente (estimativa de mercado). Clique nas estações para ver cada etapa.</p></div></div>`;
+ document.querySelectorAll('.stn').forEach(b=>b.onclick=()=>{S.das.sel=+b.dataset.k;das()});
+ $('#dReset').onclick=()=>{Object.assign(S.das,{step:0,sel:0,exc:false,ok:false,run:false});clearTimeout(das.t);das()};
+ $('#dRun').onclick=()=>{S.das.run=true;audit('Execução do fluxo DAS 11/2026','Vértice Tecnologia');tick()};
+ const eo=$('#exOk');if(eo)eo.onclick=()=>{S.das.ok=true;audit('Resolução de exceção: NFS-e 4.512','Vértice Tecnologia');S.das.run=true;tick()};
+ const ea=$('#exAsk');if(ea)ea.onclick=()=>toast('Mensagem enviada ao cliente (simulação). O fluxo aguarda a resposta.');
+}
+function tick(){
+ const s=S.das;
+ if(s.step===1&&!s.ok){s.exc=true;s.run=false;s.sel=1;das();return}
+ if(s.step>=6){s.run=false;s.sel=6;das();toast('DAS gerado e entregue ao cliente.');return}
+ s.step++;s.sel=s.step;das();
+ das.t=setTimeout(()=>{if(S.page==='das'&&s.run)tick()},900);
+}
+
+/* ---------- Agenda ---------- */
+function agenda(){
+ const ev=EV.filter(e=>R().mods.includes(e.m));
+ const first=new Date(2026,11,1).getDay(),cells=[];
+ for(let k=0;k<first;k++)cells.push({off:1,n:29+k});
+ for(let d=1;d<=31;d++)cells.push({d});
+ while(cells.length%7)cells.push({off:1,n:cells.length-30-first+1});
+ const sel=ev.filter(e=>e.d===S.calSel);
+ const rules=[['DAS e DAS-MEI','D-5','D-3','D-1'],['DCTFWeb e DARF','D-5','D-3','D-1'],['FGTS Digital','D-5','D-2','D-1'],['eSocial S-1299','D-4','—','D-1'],['EFD-Reinf e SPED','D-7','—','D-2'],['Certificado A1','D-30','D-15','D-5']];
+ $('#view').innerHTML=`${restricted()}<h1>Agenda de prazos</h1><p class="lead">O calendário de cada cliente nasce do regime, CNAE, UF e município. Os prazos federais vêm prontos; estaduais e municipais saem de uma base parametrizável. Fins de semana e feriados já ajustam a data.</p>
+ <div class="grid g2"><div class="card"><div class="row" style="margin-bottom:10px"><h2 style="margin:0">Dezembro de 2026</h2><div class="sp"></div><span class="small mute">Clique num dia</span></div>
+  <div class="cal">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(x=>`<div class="h">${x}</div>`).join('')}${cells.map((c,k)=>c.off?`<div class="d off"><span class="num">${c.n}</span></div>`:`<div class="d ${c.d===S.calSel?'sel':''} ${k%7===0||k%7===6?'wk':''}" data-d="${c.d}"><span class="num">${c.d}</span>${ev.filter(e=>e.d===c.d).map(e=>`<span class="ev" style="background:${modOf(e.m).cor}">${e.n.replace(/ \(.+\)/,'')}</span>`).join('')}</div>`).join('')}</div>
+  <div class="legend">${[...new Set(ev.map(e=>e.m))].map(m=>`<span><i style="background:${modOf(m).cor}"></i>${modOf(m).nome}</span>`).join('')}</div></div>
+  <div class="card"><h2>${S.calSel} de dezembro</h2>${sel.length?`<div class="list">${sel.map(e=>`<div class="li"><div style="flex:1"><b>${e.n}</b><div class="small mute">${modOf(e.m).nome} · ${fmt(sc(e.q))} clientes${e.nota?' · '+e.nota:''}${e.local?' · prazo ilustrativo, varia por município':''}</div><div class="bar" style="margin-top:6px;height:8px"><span style="width:${e.d<16?64:38}%;background:var(--blue)"></span></div><div class="small mute">${e.d<16?64:38}% prontas</div></div></div>`).join('')}</div>`:'<p class="mute">Nenhum prazo neste dia.</p>'}
+  <div class="sec"><h3>Prévia do aviso ao cliente</h3><div class="wa"><div class="b">Lembrete Horizonte Contabilidade: o <b>${sel[0]?sel[0].n.replace(/ \(.+\)/,''):'DAS'}</b> vence em ${S.calSel}/12. A guia já está no seu portal. Qualquer dúvida, responda esta mensagem.</div></div></div></div></div>
+ <div class="card" style="margin-top:16px"><div class="row"><h2 style="margin:0">Notificação antecipada</h2><div class="sp"></div><span class="small mute">Regras do escritório, ajustáveis por cliente</span></div>
+ <div class="scroll" style="margin-top:8px"><table><thead><tr><th>Obrigação</th><th>Equipe interna</th><th>Cliente</th><th>Escalonar ao sócio</th><th>Canais</th></tr></thead><tbody>${rules.map((r,k)=>`<tr><td><b>${r[0]}</b></td>${r.slice(1).map((v,j)=>`<td><select aria-label="${r[0]}" class="search" style="width:auto;padding:4px 8px;font-size:14px">${['—','D-1','D-2','D-3','D-4','D-5','D-7','D-15','D-30'].map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></td>`).join('')}<td style="white-space:nowrap"><label class="chk" style="display:inline-flex;margin-right:10px"><input type="checkbox" checked>E-mail</label><label class="chk" style="display:inline-flex"><input type="checkbox" ${k!==3&&k!==4?'checked':''}>WhatsApp</label></td></tr>`).join('')}</tbody></table></div></div>`;
+ document.querySelectorAll('.cal .d[data-d]').forEach(x=>x.onclick=()=>{S.calSel=+x.dataset.d;agenda()});
+ document.querySelectorAll('#view table select,#view table input').forEach(x=>x.onchange=()=>toast('Regra de notificação atualizada.'));
+}
+
+/* ---------- Segurança e LGPD ---------- */
+function seguranca(){
+ const perf=[['Sócio-administrador','●','●','●','●','●','●'],['Analista fiscal','●','◐','○','◐','○','○'],['Analista de DP','○','◐','●','◐','○','○'],['Analista contábil','◐','●','◐','◐','○','○'],['Cliente (portal)','◐','◐','◐','●','○','○'],['Auditor externo','◐','◐','○','○','●','○']];
+ $('#view').innerHTML=`<h1>Segurança e LGPD</h1><p class="lead">Três camadas de isolamento: escritório, carteira e cliente. Todo acesso a dado pessoal é registrado, e o cliente controla o consentimento para o uso de IA.</p>
+ <div class="grid g3" style="margin-bottom:16px">
+  <div class="card"><h3>Isolamento multi-tenant</h3><div class="layers"><div class="layer"><b>Tenant: ${T().nome}</b><div class="small mute">Banco lógico próprio, chave de criptografia própria (KMS), subdomínio próprio</div><div class="layer" style="margin-top:8px;border-color:var(--blue)"><b>Carteira</b><div class="small mute">Equipe vê só os clientes da carteira</div><div class="layer" style="margin-top:8px;border-style:dashed"><b>Cliente</b><div class="small mute">Documentos, certificados, conectores e tokens isolados por CNPJ</div></div></div></div></div></div>
+  <div class="card"><h3>Controles ativos</h3>${['MFA obrigatório para toda a equipe','SSO (Google Workspace ou Microsoft Entra)','Certificados A1 em cofre, uso sem download','Mascaramento de CPF e salários por perfil','Criptografia em repouso (AES-256) e em trânsito (TLS 1.3)','Retenção e descarte automáticos por tipo de documento','Restrição de acesso por IP e horário (opcional)'].map(x=>`<div class="chk">✓ ${x}</div>`).join('')}</div>
+  <div class="card"><h3>Direitos dos titulares</h3><div class="list"><div class="li"><span class="tag t-warn">Em prazo</span><div><b>Acesso aos dados</b><div class="small mute">Ex-empregado da Padaria Trigo Fino · aberto em 26/11</div></div></div><div class="li"><span class="tag t-ok">Concluída</span><div><b>Portabilidade</b><div class="small mute">Studio Lume Fotografia · exportado em 30/11</div></div></div><div class="li"><span class="tag">Encarregado (DPO)</span><div><b>Marina Costa</b><div class="small mute">Canal publicado no portal do cliente</div></div></div></div></div>
+ </div>
+ <div class="grid g2"><div class="card"><h2>Perfis e permissões</h2><div class="scroll"><table class="matrix"><thead><tr><th>Perfil</th><th>Fiscal</th><th>Contábil</th><th>DP e folha</th><th>Documentos</th><th>Auditoria</th><th>Conectores</th></tr></thead><tbody>${perf.map(p=>`<tr><td><b>${p[0]}</b></td>${p.slice(1).map(v=>`<td class="pm" style="color:${v==='●'?'var(--blue)':v==='◐'?'var(--amber)':'var(--mute)'}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="legend"><span><b style="color:var(--blue)">●</b> Total</span><span><b style="color:var(--amber)">◐</b> Leitura ou só da carteira</span><span><b>○</b> Sem acesso</span></div><p class="small mute">Troque o perfil no topo da tela para ver o menu e a carteira mudarem.</p></div>
+ <div class="card"><h2>Trilha de auditoria</h2><div class="scroll"><table class="stack"><thead><tr><th>Quando</th><th>Usuário</th><th>Ação</th><th>Objeto</th><th>Resultado</th></tr></thead><tbody>${S.audit.slice(0,12).map(a=>`<tr><td data-l="Quando" class="small" style="white-space:nowrap">${a.h}</td><td data-l="Usuário" class="small">${a.u}</td><td data-l="Ação" class="small">${a.acao}</td><td data-l="Objeto" class="small">${a.obj}</td><td data-l="Resultado">${a.res.startsWith('Negado')?`<span class="tag t-bad">${a.res}</span>`:'<span class="tag t-ok">Permitido</span>'}</td></tr>`).join('')}</tbody></table></div><p class="small mute">Registros imutáveis, retidos por 5 anos. Suas ações nesta demonstração aparecem aqui.</p></div></div>`;
+}
+
+/* ---------- Configurações e conectores ---------- */
+const CONN=[
+ {id:'sefaz',n:'SEFAZ e NFS-e',s:'Busca de notas',c:'#2f63c4',ic:'NF',st:'ok'},
+ {id:'api',n:'API do sistema do cliente',s:'ERP, PDV, ponto',c:'#0f8b8d',ic:'API',st:'ok'},
+ {id:'ia',n:'IA do cliente',s:'Tokens geridos pelo cliente',c:'#0e1116',ic:'IA',st:'ok'},
+ {id:'smtp',n:'E-mail (SMTP)',s:'Envio de notificações',c:'#00a05a',ic:'@',st:'ok'},
+ {id:'wa',n:'WhatsApp Business',s:'Avisos e coleta',c:'#1f9d55',ic:'WA',st:'warn'},
+ {id:'gov',n:'e-CAC e eSocial',s:'Procuração e certificado',c:'#e6261f',ic:'GOV',st:'ok'}];
+const fld=(l,v,h,t)=>`<div class="fld ${t==='full'?'full':''}"><label>${l}</label>${Array.isArray(v)?`<select>${v.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input value="${v}" ${/•/.test(v)?'type="password"':''}>`}${h?`<div class="hint">${h}</div>`:''}</div>`;
+const scope=lbl=>`<div class="fld full" style="background:var(--soft);padding:10px 12px;border-radius:8px"><label>Escopo</label><div class="row"><select style="max-width:320px">${T().cl.map(c=>`<option>${c.n}</option>`).join('')}</select><span class="small mute">${lbl}</span></div></div>`;
+const FORMS={
+ sefaz:()=>`${fld('Certificado digital','A1 · Vértice Tecnologia · válido até 14/08/2027','Usado pelo cofre, sem download para a máquina do analista')}${fld('UF de busca',['SP','MG','PR','Todas as UFs do cliente'])}${fld('Documentos',['NF-e, NFC-e e CT-e (emitidas e recebidas)','Somente NF-e'])}${fld('Frequência da distribuição DF-e',['Diária às 06:00','A cada 4 horas','Sob demanda'])}${fld('NFS-e',['Ambiente de Dados Nacional (ADN)','Webservice da prefeitura'])}${fld('Manifestação do destinatário',['Ciência automática ao receber','Manual'])}<div class="fld full"><label class="chk"><input type="checkbox" checked>Alertar notas faltantes na sequência numérica</label><label class="chk"><input type="checkbox" checked>Gravar XML no hub de documentos com hash e retenção de 5 anos</label></div>`,
+ api:()=>`${scope('Cada cliente tem sua própria integração e credencial')}${fld('Sistema',['ERP via API REST','Arquivo SFTP (CSV ou XML)','Webhook de entrada'])}${fld('URL base','https://api.erp-cliente.com.br/v2')}${fld('Autenticação',['OAuth 2.0 (client credentials)','Chave de API no cabeçalho','Certificado mTLS'])}${fld('Client ID','vtx-nucleo-prod')}${fld('Client secret','••••••••••••••••','Guardado em cofre, nunca exibido após salvar')}${fld('Webhook de retorno','https://hz.portal-onegroup.app/hooks/vtx/9f2c','O cliente recebe guias e status por aqui')}<div class="fld full"><label>Dados sincronizados</label><div class="row">${['Pedidos e faturamento','Contas a pagar e receber','Ponto e variáveis de folha','Cadastro de produtos (NCM)'].map((x,i)=>`<label class="chk"><input type="checkbox" ${i<3?'checked':''}>${x}</label>`).join('')}</div></div>`,
+ ia:()=>`${scope('A chave é do cliente: o consumo sai da conta dele')}<div class="banner info full" style="margin:0">ℹ <div>O escritório não paga nem revende tokens. O cliente cadastra a própria chave, define o teto mensal e pode revogar a qualquer momento. Sem consentimento registrado, as funções de IA ficam desligadas.</div></div>${fld('Provedor',['Anthropic (Claude)','OpenAI','Azure OpenAI','Google Gemini','Endpoint compatível (on-premises)'])}${fld('Modelo','claude-sonnet-5-5')}${fld('Chave de API do cliente','••••••••••••••••••••','Cadastrada pelo cliente no portal em 12/03/2026')}${fld('Teto mensal de tokens','2.000.000','Ao atingir 90%, avisamos o cliente; em 100%, as funções pausam')}<div class="fld full"><label>Uso em novembro</label><div class="meter"><span style="width:41%;background:var(--blue)"></span></div><div class="small mute">820 mil de 2 milhões de tokens · custo estimado na conta do cliente</div></div><div class="fld full"><label>Funções que usam a IA do cliente</label>${['Leitura e classificação de documentos enviados','Classificação de lançamentos de extrato','Assistente de atendimento com dados do próprio cliente','Redação de comunicados e relatórios gerenciais','Análise de variação atípica de faturamento'].map((x,i)=>`<label class="chk"><input type="checkbox" ${i!==4?'checked':''}>${x}</label>`).join('')}<label class="chk" style="margin-top:6px"><input type="checkbox" checked><b>Anonimizar CPF, nomes e salários antes do envio ao provedor</b></label></div>`,
+ smtp:()=>`${fld('Servidor SMTP','smtp.horizontecontabil.com.br')}${fld('Porta e segurança',['587 · STARTTLS','465 · SSL/TLS'])}${fld('Usuário','notificacoes@horizontecontabil.com.br')}${fld('Senha','••••••••••••')}${fld('Remetente exibido','Horizonte Contabilidade')}${fld('Responder para','atendimento@horizontecontabil.com.br')}<div class="fld full"><label class="chk"><input type="checkbox" checked>Registrar confirmação de leitura</label><label class="chk"><input type="checkbox" checked>SPF e DKIM verificados no domínio</label></div>`,
+ wa:()=>`${fld('Provedor',['WhatsApp Business API (Meta Cloud)','Parceiro BSP homologado'])}${fld('Número','+55 19 3555-0142')}${fld('ID da conta (WABA)','108274551193320')}${fld('Token de acesso','••••••••••••••••••••')}<div class="fld full"><label>Modelos aprovados pela Meta</label><div class="row">${[['guia_disponivel','ok','Aprovado'],['lembrete_prazo','ok','Aprovado'],['pedido_documento','ok','Aprovado'],['certificado_vencendo','warn','Em análise']].map(t=>`<span class="tag ${t[1]==='ok'?'t-ok':'t-warn'}">${t[0]} · ${t[2]}</span>`).join('')}</div></div><div class="fld full"><label class="chk"><input type="checkbox" checked>Receber documentos enviados pelo cliente e classificar automaticamente</label><label class="chk"><input type="checkbox" checked>Registrar opt-in do cliente antes do primeiro envio</label></div>`,
+ gov:()=>`${fld('Forma de acesso',['Procuração eletrônica no e-CAC (certificado do escritório)','Certificado A1 do cliente'])}${fld('Certificado do escritório','e-CNPJ A1 · Horizonte Contabilidade · válido até 02/02/2027')}${fld('Varredura de caixas postais',['Diária às 06:00','Semanal'])}${fld('Fontes',['e-CAC, DTE das SEFAZ e DET','Somente e-CAC'])}<div class="fld full"><label class="chk"><input type="checkbox" checked>Alertar intimações e termos de exclusão em até 1 hora</label><label class="chk"><input type="checkbox" checked>Monitorar vencimento de procurações</label></div>`
+};
+function config(){
+ const c=CONN.find(x=>x.id===S.conn);
+ $('#view').innerHTML=`<h1>Configurações e conectores</h1><p class="lead">Credenciais ficam em cofre por cliente. Toda alteração e todo teste de conexão entram na trilha de auditoria.</p>
+ <div class="conn"><div class="clist">${CONN.map(x=>`<button class="citem ${x.id===S.conn?'on':''}" data-c="${x.id}"><span class="ci" style="background:${x.c}">${x.ic}</span><div><b>${x.n}</b><span>${x.s}</span></div></button>`).join('')}</div>
+ <div class="card"><div class="row" style="margin-bottom:14px"><span class="ci" style="width:40px;height:40px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;background:${c.c}">${c.ic}</span><div><h2 style="margin:0">${c.n}</h2><div class="small mute">${c.s}</div></div><div class="sp"></div>${c.st==='ok'?'<span class="tag t-ok">Conectado</span>':'<span class="tag t-warn">1 modelo em análise</span>'}</div>
+ <form class="form" id="cform">${FORMS[c.id]()}<div class="full row"><button class="btn pri" type="submit">Salvar</button><button class="btn" type="button" id="ctest">Testar conexão</button></div></form>
+ <div id="clog" style="margin-top:14px"></div></div></div>`;
+ document.querySelectorAll('.citem').forEach(b=>b.onclick=()=>{S.conn=b.dataset.c;config()});
+ $('#cform').onsubmit=e=>{e.preventDefault();audit('Alteração de conector',c.n);toast('Configuração salva (simulação) e registrada na auditoria.')};
+ $('#ctest').onclick=()=>{audit('Teste de conexão',c.n);const L={sefaz:['Certificado A1 carregado do cofre','Handshake TLS com nfe.fazenda.sp.gov.br','NFeDistribuicaoDFe: cStat 138, documentos localizados','ADN NFS-e: 200 OK'],api:['POST /oauth/token: 200 OK','GET /v2/pedidos?desde=2026-11-01: 1.284 registros','Webhook de retorno validado (assinatura HMAC)'],ia:['Chave do cliente válida','Modelo disponível','Prompt de teste anonimizado: 412 tokens','Resposta em 1,8 s'],smtp:['EHLO aceito','STARTTLS negociado','AUTH LOGIN: 235 autenticado','E-mail de teste enviado'],wa:['Token válido','Número verificado','Modelo guia_disponivel: aprovado','Modelo certificado_vencendo: em análise pela Meta'],gov:['Procuração e-CAC: 248 outorgantes ativos','Caixa postal: 0 mensagens novas','DET: conectado']}[c.id];let k=0;const box=$('#clog');box.innerHTML='<div class="log" id="lg"></div>';const step=()=>{if(!$('#lg'))return;$('#lg').textContent+=(k?'\n':'')+'✓ '+L[k];k++;if(k<L.length)setTimeout(step,380)};step()};
+}
+
+/* ---------- eventos globais ---------- */
+$('#tenantSel').onchange=e=>{S.t=+e.target.value;S.revealed={};audit('Troca de escritório (tenant)',T().nome);chrome();route();toast(`Você está no ambiente isolado de ${T().nome}.`)};
+$('#roleSel').onchange=e=>{S.role=e.target.value;audit('Simulação de perfil',R().n);chrome();route();toast(`Visão do perfil ${R().n}.`)};
+$('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#drawerHost').innerHTML=''});
+window.addEventListener('hashchange',route);
+chrome();route();
+}
+</script>
+
+</body></html>
