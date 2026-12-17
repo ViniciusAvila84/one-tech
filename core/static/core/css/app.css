@@ -66,7 +66,7 @@ input:focus-visible {
 }
 
 .brand-auth img {
-  width: 260px;
+  width: 380px;
 }
 
 .eyebrow {
@@ -189,6 +189,40 @@ input:focus-visible {
 .connection-nodes {
   opacity: .65;
   animation: connection-breathe 5s ease-in-out infinite alternate;
+}
+
+.connection-pulse {
+  filter: drop-shadow(0 0 8px #42d9ff);
+}
+
+.connection-pulse-one {
+  animation: connection-travel-one 3.5s ease-in-out infinite alternate;
+}
+
+.connection-pulse-two {
+  animation: connection-travel-two 4.5s ease-in-out infinite alternate;
+}
+
+.connection-pulse-three {
+  animation: connection-travel-three 4s ease-in-out infinite alternate;
+}
+
+@keyframes connection-travel-one {
+  to {
+    transform: translate(125px, 82px);
+  }
+}
+
+@keyframes connection-travel-two {
+  to {
+    transform: translate(145px, -25px);
+  }
+}
+
+@keyframes connection-travel-three {
+  to {
+    transform: translate(-150px, 106px);
+  }
 }
 
 @keyframes connection-flow {
@@ -1968,7 +2002,8 @@ input:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .connection-glow,
   .connection-lines,
-  .connection-nodes {
+  .connection-nodes,
+  .connection-pulse {
     animation: none;
   }
 
