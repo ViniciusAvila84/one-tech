@@ -3,6 +3,7 @@ import os
 from datetime import timedelta
 from io import BytesIO, StringIO
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
@@ -154,6 +155,16 @@ class AuthenticationTests(TestCase):
             set(Status.objects.values_list("code", flat=True)),
             {"active", "production", "pending", "waiting", "disabled", "canceled"},
         )
+
+    @patch(
+        "core.management.commands.seed_initial_data.getpass",
+        side_effect=("safe-password-2026", "safe-password-2026"),
+    )
+    def test_initial_data_seeder_prompts_for_super_admin_password(self, _getpass):
+        call_command("seed_initial_data", stdout=StringIO())
+
+        user = User.objects.get(username="vinicius")
+        self.assertTrue(user.check_password("safe-password-2026"))
 
     def test_anonymous_user_is_redirected_to_login(self):
         response = self.client.get(reverse("home"))

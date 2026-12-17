@@ -113,6 +113,40 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
+## Publicar em um VPS com Docker
+
+A aplicação pode ser publicada em um VPS Ubuntu usando Docker Compose, PostgreSQL, Gunicorn e Caddy. Caddy termina o HTTPS; o banco não publica uma porta na internet, e arquivos enviados e dados do PostgreSQL ficam em volumes persistentes.
+
+1. Instale Docker Engine e o plugin Docker Compose no VPS. Clone o repositório e entre na pasta do projeto.
+2. Crie `.env.production` a partir de `.env.production.example`. Use o hostname do VPS (por exemplo, o hostname `*.hstgr.cloud` fornecido pela Hostinger), não um IP. Substitua `DJANGO_SECRET_KEY`, `DB_PASSWORD` e `DB_ADMIN_PASSWORD` por valores longos, únicos e aleatórios. Configure `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` e `SITE_ADDRESS` com esse hostname. Mantenha esse arquivo privado; ele é ignorado pelo Git. Na primeira inicialização, o PostgreSQL cria um usuário de aplicação separado, sem privilégios de superusuário.
+3. Libere as portas TCP 80 e 443 no firewall do VPS e confirme que o hostname aponta para o endereço do servidor.
+4. Construa as imagens, aplique as migrações e gere os arquivos estáticos:
+
+   ```sh
+   docker compose --env-file .env.production build
+   docker compose --env-file .env.production run --rm web python manage.py migrate --noinput
+   docker compose --env-file .env.production run --rm web python manage.py collectstatic --noinput
+   ```
+
+5. Crie o Super Admin inicial com senha digitada de forma interativa e inicie os serviços:
+
+   ```sh
+   docker compose --env-file .env.production run --rm -it web python manage.py seed_initial_data
+   docker compose --env-file .env.production up -d
+   ```
+
+6. Acesse `https://<hostname-do-vps>/`. O Caddy tentará obter um certificado TLS automaticamente. O primeiro cadastro pode levar alguns instantes; confirme no DNS e no firewall se o certificado não for emitido.
+
+Para publicar uma atualização, obtenha o código novo, reconstrua as imagens, aplique `migrate` e `collectstatic` antes de recriar os serviços. Faça backup do volume `postgres_data` e do volume `media_data`; os volumes do Docker não substituem backups. Não use a senha inicial local `12345` em produção.
+
+### Atualização automática no VPS
+
+O timer `onetech-deploy.timer` verifica a branch `main` aproximadamente a cada minuto. Cada revisão nova é baixada em uma pasta própria, construída e submetida aos testes em SQLite isolado. Antes das migrações, o processo salva cópias do PostgreSQL e dos arquivos enviados em `/var/backups/onetech`; depois atualiza o serviço web e verifica a página de login e o CSS por HTTPS.
+
+Uma atualização pode causar breve interrupção. Se falhar, consulte `journalctl -u onetech-deploy.service`; a mesma revisão não será tentada novamente até investigação e remoção do arquivo `/opt/onetech-auto/failed`, ou até chegar uma nova revisão. Migrações não são revertidas automaticamente. As cópias locais não substituem backups externos nem garantem uma restauração consistente se arquivos e dados forem alterados durante a cópia. Monitore o espaço em disco e configure backups externos e testes de restauração.
+
+Esse processo atualiza a aplicação web, não o banco, Caddy, unidades systemd ou regras de firewall; alterações nesses componentes exigem revisão e aplicação manual. O script de atualização é substituído após cada publicação bem-sucedida. Quem pode enviar alterações para `main` pode executá-las no VPS; restrinja e proteja essa branch.
+
 ## Estrutura e arquitetura
 
 ```text

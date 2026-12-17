@@ -1,0 +1,10 @@
+.git
+.venv
+__pycache__
+*.py[cod]
+.env
+.env.*
+!.env.production.example
+media
+staticfiles
+doc_drive

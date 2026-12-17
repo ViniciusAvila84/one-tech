@@ -1,0 +1,10 @@
+[Unit]
+Description=Verifica atualizacoes do OneTech
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+Unit=onetech-deploy.service
+
+[Install]
+WantedBy=timers.target
