@@ -6,6 +6,38 @@
 {% block content %}
 <main class="login-layout">
   <section class="login-brand-panel" aria-label="Conecta">
+    <svg class="login-connections" viewBox="0 0 720 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="connection-line" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#35b8ff" stop-opacity=".1"></stop>
+          <stop offset=".5" stop-color="#70e6ff" stop-opacity=".7"></stop>
+          <stop offset="1" stop-color="#3989ff" stop-opacity=".15"></stop>
+        </linearGradient>
+        <radialGradient id="connection-glow">
+          <stop offset="0" stop-color="#23c8ff" stop-opacity=".45"></stop>
+          <stop offset="1" stop-color="#23c8ff" stop-opacity="0"></stop>
+        </radialGradient>
+      </defs>
+      <circle class="connection-glow" cx="540" cy="650" r="220" fill="url(#connection-glow)"></circle>
+      <g class="connection-lines" fill="none" stroke="url(#connection-line)" stroke-width="1.5">
+        <path d="M170 710 L310 628 L435 710 L585 604 L704 672"></path>
+        <path d="M310 628 L380 500 L525 475 L585 604 L435 710 L470 850"></path>
+        <path d="M380 500 L285 420 M525 475 L650 386 L704 455 L585 604"></path>
+        <path d="M170 710 L235 820 L435 710 M585 604 L674 810"></path>
+      </g>
+      <g class="connection-nodes" fill="#78e4ff">
+        <circle cx="170" cy="710" r="4"></circle>
+        <circle cx="310" cy="628" r="5"></circle>
+        <circle cx="435" cy="710" r="5"></circle>
+        <circle cx="585" cy="604" r="6"></circle>
+        <circle cx="704" cy="672" r="4"></circle>
+        <circle cx="380" cy="500" r="4"></circle>
+        <circle cx="525" cy="475" r="5"></circle>
+        <circle cx="650" cy="386" r="4"></circle>
+        <circle cx="235" cy="820" r="3"></circle>
+        <circle cx="674" cy="810" r="3"></circle>
+      </g>
+    </svg>
     {% include "core/partials/auth_brand.html" %}
     <div class="login-brand-copy">
       <span class="eyebrow eyebrow-gold">GESTÃO CONTÁBIL</span>
