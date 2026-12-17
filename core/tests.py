@@ -62,7 +62,10 @@ class AuthenticationTests(TestCase):
                 self.assertContains(response, f'src="{static(logo)}"')
                 self.assertContains(response, f'href="{static(favicon)}"')
                 self.assertContains(response, 'alt="Conecta"')
-                self.assertNotContains(response, "OneTech")
+                if url == reverse("login"):
+                    self.assertContains(response, "Product by <strong>OneTech</strong>")
+                else:
+                    self.assertNotContains(response, "OneTech")
 
         user = create_test_user(
             username="brand-user",
