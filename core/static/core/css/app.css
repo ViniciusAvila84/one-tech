@@ -54,7 +54,7 @@ input:focus-visible {
   max-width: 100%;
   padding: 8px;
   border-radius: 10px;
-  background: #fff;
+  background: transparent;
   text-decoration: none;
 }
 
@@ -66,7 +66,7 @@ input:focus-visible {
 }
 
 .brand-auth img {
-  width: 120px;
+  width: 380px;
 }
 
 .eyebrow {
@@ -154,6 +154,99 @@ input:focus-visible {
     radial-gradient(ellipse at 12% 90%, rgb(47 99 196 / 30%), transparent 48%),
     linear-gradient(145deg, #0b1b3a 0%, #10264e 100%);
   color: #fff;
+}
+
+.login-page .login-brand-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.login-page .login-brand-panel > :not(.login-connections) {
+  position: relative;
+  z-index: 1;
+}
+
+.login-connections {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.login-connections + .brand-auth {
+  width: 100%;
+  padding: 0;
+}
+
+.login-connections + .brand-auth img {
+  width: 100%;
+}
+
+.connection-glow {
+  opacity: .5;
+  animation: connection-breathe 8s ease-in-out infinite alternate;
+  transform-origin: 75% 72%;
+}
+
+.connection-lines {
+  opacity: .55;
+  stroke-dasharray: 9 14;
+  animation: connection-flow 28s linear infinite;
+}
+
+.connection-nodes {
+  opacity: .65;
+  animation: connection-breathe 5s ease-in-out infinite alternate;
+}
+
+.connection-pulse {
+  filter: drop-shadow(0 0 8px #42d9ff);
+}
+
+.connection-pulse-one {
+  animation: connection-travel-one 3.5s ease-in-out infinite alternate;
+}
+
+.connection-pulse-two {
+  animation: connection-travel-two 4.5s ease-in-out infinite alternate;
+}
+
+.connection-pulse-three {
+  animation: connection-travel-three 4s ease-in-out infinite alternate;
+}
+
+@keyframes connection-travel-one {
+  to {
+    transform: translate(125px, 82px);
+  }
+}
+
+@keyframes connection-travel-two {
+  to {
+    transform: translate(145px, -25px);
+  }
+}
+
+@keyframes connection-travel-three {
+  to {
+    transform: translate(-150px, 106px);
+  }
+}
+
+@keyframes connection-flow {
+  to {
+    stroke-dashoffset: -92;
+  }
+}
+
+@keyframes connection-breathe {
+  from {
+    opacity: .3;
+  }
+  to {
+    opacity: .75;
+  }
 }
 
 .login-brand-copy {
@@ -344,7 +437,14 @@ input:focus-visible {
 }
 
 .sidebar .brand {
-  margin: 0 8px 25px;
+  width: 100%;
+  margin: 0 0 25px;
+  padding: 0;
+  background: transparent;
+}
+
+.sidebar .brand img {
+  width: 100%;
 }
 
 .office-card {
@@ -1636,7 +1736,7 @@ input:focus-visible {
   }
 
   .sidebar .brand {
-    margin: 0 4px 13px;
+    margin: 0 0 13px;
   }
 
   .office-card,
@@ -1909,6 +2009,13 @@ input:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .connection-glow,
+  .connection-lines,
+  .connection-nodes,
+  .connection-pulse {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {

@@ -1,4 +1,4 @@
-# One Tech
+# Conecta
 
 Aplicação web de contabilidade em desenvolvimento, construída com Django e PostgreSQL. Este repositório contém a base de autenticação, os níveis iniciais de usuário e a infraestrutura para evoluir o sistema com migrações versionadas.
 
@@ -73,7 +73,7 @@ Essa senha é apenas para o primeiro acesso local. Troque-a por uma senha forte 
 
 PostgreSQL é o banco padrão da aplicação. Os dados de conexão vêm de variáveis no `.env`, que não é versionado. SQLite continua disponível apenas quando configurado explicitamente com `DB_ENGINE=sqlite`; não é o banco principal do sistema.
 
-Regra do projeto: todos os modelos próprios do OneTech devem usar UUID como chave primária, sem IDs sequenciais sempre que o banco suportar, exceto o ID numérico sequencial do log do sistema, mantido por decisão de produto. As tabelas internas gerenciadas pelo Django permanecem sob os padrões do framework. Essa convenção também está registrada em `AGENTS.md`. As alterações do esquema devem ser feitas nos modelos e registradas como migrações. A cadeia inicial foi organizada por domínio: `0001_initial` cria o usuário customizado e o catálogo de status exigido por ele, `0002_company` cria empresas e o vínculo do usuário, e `0003_system_logs` cria a auditoria. Para gerar uma nova migração após alterar modelos:
+Regra do projeto: todos os modelos próprios do Conecta devem usar UUID como chave primária, sem IDs sequenciais sempre que o banco suportar, exceto o ID numérico sequencial do log do sistema, mantido por decisão de produto. As tabelas internas gerenciadas pelo Django permanecem sob os padrões do framework. Essa convenção também está registrada em `AGENTS.md`. As alterações do esquema devem ser feitas nos modelos e registradas como migrações. A cadeia inicial foi organizada por domínio: `0001_initial` cria o usuário customizado e o catálogo de status exigido por ele, `0002_company` cria empresas e o vínculo do usuário, e `0003_system_logs` cria a auditoria. Para gerar uma nova migração após alterar modelos:
 
 ```powershell
 python manage.py makemigrations

@@ -41,10 +41,10 @@ def create_test_user(**kwargs):
 
 class AuthenticationTests(TestCase):
     def test_brand_logos_are_available_on_access_screens_and_sidebar(self):
-        stacked_logo = "core/images/onetech-stacked.png"
-        horizontal_logo = "core/images/onetech-horizontal.png"
-        self.assertIsNotNone(finders.find(stacked_logo))
-        self.assertIsNotNone(finders.find(horizontal_logo))
+        logo = "core/images/conecta-logo.png"
+        favicon = "core/images/conecta-favicon.png"
+        self.assertIsNotNone(finders.find(logo))
+        self.assertIsNotNone(finders.find(favicon))
 
         access_urls = [
             reverse("login"),
@@ -59,8 +59,10 @@ class AuthenticationTests(TestCase):
         for url in access_urls:
             with self.subTest(url=url):
                 response = self.client.get(url)
-                self.assertContains(response, f'src="{static(stacked_logo)}"')
-                self.assertContains(response, 'alt="OneTech"')
+                self.assertContains(response, f'src="{static(logo)}"')
+                self.assertContains(response, f'href="{static(favicon)}"')
+                self.assertContains(response, 'alt="Conecta"')
+                self.assertNotContains(response, "OneTech")
 
         user = create_test_user(
             username="brand-user",
@@ -69,13 +71,15 @@ class AuthenticationTests(TestCase):
         )
         self.client.force_login(user)
         response = self.client.get(reverse("first_login_password_change"))
-        self.assertContains(response, f'src="{static(stacked_logo)}"')
+        self.assertContains(response, f'src="{static(logo)}"')
 
         user.must_change_password = False
         user.save(update_fields=["must_change_password"])
         response = self.client.get(reverse("home"))
-        self.assertContains(response, f'src="{static(horizontal_logo)}"')
-        self.assertContains(response, 'alt="OneTech"')
+        self.assertContains(response, f'src="{static(logo)}"')
+        self.assertContains(response, f'href="{static(favicon)}"')
+        self.assertContains(response, 'alt="Conecta"')
+        self.assertNotContains(response, "OneTech")
 
     def test_django_superuser_creation_defaults_to_super_admin_role(self):
         user = User.objects.create_superuser(

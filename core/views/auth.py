@@ -38,7 +38,7 @@ def first_login_password_change(request):
             request,
             f"First login password change + {user.pk}",
         )
-        messages.success(request, "Senha atualizada. Bem-vindo ao OneTech.")
+        messages.success(request, "Senha atualizada. Bem-vindo ao Conecta.")
         return redirect("home")
 
     return render(
