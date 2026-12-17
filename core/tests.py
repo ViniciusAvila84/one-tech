@@ -365,6 +365,11 @@ class ProfileTests(TestCase):
             f"{reverse('login')}?next={reverse('profile')}",
         )
 
+    def test_profile_does_not_autofocus_password_section(self):
+        response = self.client.get(reverse("profile"))
+
+        self.assertNotContains(response, "autofocus")
+
     def test_profile_updates_user_details_and_photo(self):
         image_buffer = BytesIO()
         Image.new("RGB", (32, 32), color="navy").save(image_buffer, format="PNG")
