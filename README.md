@@ -69,6 +69,16 @@ Abra <http://127.0.0.1:8000/>. Acesso local inicial:
 
 Essa senha é apenas para o primeiro acesso local. Troque-a por uma senha forte antes de disponibilizar o sistema a outras pessoas ou publicar qualquer ambiente. O seeder é idempotente: cria os status que estiverem faltando e cria o Super Admin apenas se o usuário ainda não existir; não redefine nomes de status nem senhas existentes.
 
+## Estilos da interface
+
+A interface usa Tailwind CSS 4.3.5 e componentes compartilhados. Edite `core/styles/app.css` e os templates; não edite diretamente `core/static/core/css/app.css`, que é o arquivo compilado e versionado usado pela aplicação. Para atualizar o CSS, instale o [Tailwind CLI standalone 4.3.5](https://github.com/tailwindlabs/tailwindcss/releases/tag/v4.3.5) e execute na raiz do projeto:
+
+```powershell
+tailwindcss -i .\core\styles\app.css -o .\core\static\core\css\app.css --minify
+```
+
+Inclua o arquivo compilado no commit. O deploy não precisa instalar Node.js nem acessar um CDN. O reset global do Tailwind não é carregado para preservar a aparência e o comportamento dos formulários existentes. Prefira os componentes e as cores compartilhadas; os estilos específicos restantes foram mantidos para preservar o layout. O compilador procura classes nos templates, formulários e scripts do `core`; escreva os nomes completos das classes em vez de montá-los dinamicamente.
+
 ## Banco de dados e migrações
 
 PostgreSQL é o banco padrão da aplicação. Os dados de conexão vêm de variáveis no `.env`, que não é versionado. SQLite continua disponível apenas quando configurado explicitamente com `DB_ENGINE=sqlite`; não é o banco principal do sistema.
