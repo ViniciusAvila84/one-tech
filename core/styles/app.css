@@ -84,7 +84,7 @@ input:focus-visible {
 
 .eyebrow {
   color: #778194;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: .13em;
 }
@@ -94,7 +94,7 @@ input:focus-visible {
 }
 
 .button {
-  @apply inline-flex min-h-[40px] items-center justify-center rounded-lg px-[15px] py-0 text-[13px] font-bold no-underline;
+  @apply inline-flex min-h-[40px] items-center justify-center rounded-lg px-[15px] py-0 text-[15px] font-bold no-underline;
   border: 1px solid transparent;
   cursor: pointer;
   transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
@@ -290,7 +290,7 @@ input:focus-visible {
   align-items: center;
   gap: 10px;
   color: #c2ccdc;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .login-form-panel {
@@ -320,7 +320,7 @@ input:focus-visible {
 .login-intro,
 .login-note {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.6;
 }
 
@@ -333,12 +333,12 @@ input:focus-visible {
 }
 
 .field label {
-  @apply mb-[7px] block text-[13px] font-bold;
+  @apply mb-[7px] block text-[15px] font-bold;
   color: #364155;
 }
 
 .field input {
-  @apply min-h-[46px] w-full rounded-lg bg-white px-[13px] py-0 text-[14px] text-ink;
+  @apply min-h-[46px] w-full rounded-lg bg-white px-[13px] py-0 text-[16px] text-ink;
   border: 1px solid #d7dce5;
 }
 
@@ -363,7 +363,7 @@ input:focus-visible {
 .login-links a,
 .login-back-link {
   color: var(--blue);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   text-decoration: none;
 }
@@ -385,7 +385,7 @@ input:focus-visible {
   border-radius: 8px;
   background: #fffaf3;
   color: #74532c;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.6;
 }
 
@@ -396,20 +396,20 @@ input:focus-visible {
   border-radius: 8px;
   background: #fff5f4;
   color: #a62d27;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .login-note {
   margin: 20px 0 0;
   text-align: center;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .login-footer {
   width: min(100%, 430px);
   margin-top: 24px;
   color: #8b94a3;
-  font-size: 11px;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -433,8 +433,9 @@ input:focus-visible {
   top: 0;
   display: flex;
   height: 100vh;
-  min-height: 620px;
+  min-height: 0;
   flex-direction: column;
+  overflow-y: auto;
   padding: 22px 14px 18px;
   background: var(--navy);
   color: #d7dce4;
@@ -467,12 +468,12 @@ input:focus-visible {
 
 .office-card strong {
   color: #fff;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .office-caption {
   color: #aeb9ca;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .sidebar-nav {
@@ -482,7 +483,7 @@ input:focus-visible {
 .nav-heading {
   margin: 15px 10px 5px;
   color: #7d8ba3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: .13em;
 }
@@ -495,7 +496,7 @@ input:focus-visible {
   padding: 0 10px;
   border-radius: 7px;
   color: #d7dce4;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   text-decoration: none;
 }
@@ -545,7 +546,7 @@ input:focus-visible {
   padding: 0 10px;
   border-radius: 7px;
   color: #aeb9ca;
-  font-size: 11px;
+  font-size: 13px;
   text-decoration: none;
 }
 
@@ -565,7 +566,7 @@ input:focus-visible {
 .nav-status {
   margin-left: auto;
   color: #8290a8;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 500;
 }
 
@@ -592,7 +593,7 @@ input:focus-visible {
   padding: 14px 9px 0;
   border-top: 1px solid #454c50;
   color: #9daac0;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .workspace {
@@ -616,10 +617,12 @@ input:focus-visible {
 
 .breadcrumb {
   display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
   align-items: center;
   gap: 9px;
   color: #8790a0;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .breadcrumb strong {
@@ -628,6 +631,7 @@ input:focus-visible {
 
 .account-menu {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 10px;
 }
@@ -642,7 +646,7 @@ input:focus-visible {
   border-radius: 20px;
   background: #f8f9fb;
   color: #566174;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -655,7 +659,7 @@ input:focus-visible {
   border-radius: 50%;
   background: linear-gradient(135deg, #159c73, #006449);
   color: #fff;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 800;
 }
 
@@ -666,7 +670,7 @@ input:focus-visible {
 .account-edit {
   min-height: 34px;
   padding: 0 11px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .account-identity {
@@ -677,12 +681,12 @@ input:focus-visible {
 
 .account-identity strong {
   color: #2d3749;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .account-identity span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .dashboard-content {
@@ -709,7 +713,7 @@ input:focus-visible {
 .page-lead {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .environment-badge {
@@ -722,7 +726,7 @@ input:focus-visible {
   border-radius: 20px;
   background: #f3faf6;
   color: #357657;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: .07em;
   white-space: nowrap;
@@ -750,13 +754,13 @@ input:focus-visible {
   background: #d6eee3;
   color: #007a58;
   font-family: Georgia, serif;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
 }
 
 .notice p {
   margin: 0;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -785,7 +789,7 @@ input:focus-visible {
 .metric-label {
   min-height: 28px;
   color: #687386;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.35;
 }
@@ -798,7 +802,7 @@ input:focus-visible {
 
 .metric-caption {
   color: #939baa;
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.4;
 }
 
@@ -876,14 +880,14 @@ input:focus-visible {
 
 .empty-state strong {
   color: #455166;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .empty-state p {
   max-width: 38ch;
   margin: 6px 0 0;
   color: #8992a1;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -901,7 +905,7 @@ input:focus-visible {
 
 .planned-caption {
   color: #8a93a1;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .module-grid {
@@ -930,7 +934,7 @@ input:focus-visible {
   overflow: hidden;
   margin: 0 0 3px;
   color: #384357;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -938,19 +942,19 @@ input:focus-visible {
 
 .module-card > div span {
   color: #929baa;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .module-state {
   flex: none;
   color: #8e97a5;
-  font-size: 8px;
+  font-size: 10px;
 }
 
 .dashboard-footer {
   padding: 4px 2px;
   color: #939baa;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .dashboard-footer span {
@@ -989,7 +993,7 @@ input:focus-visible {
   display: block;
   margin-bottom: 7px;
   color: #364155;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -997,7 +1001,7 @@ input:focus-visible {
 .status-form .form-control,
 .user-form .form-control,
 .company-form .form-control {
-  @apply min-h-[44px] w-full rounded-lg bg-surface px-3 py-0 text-[14px] text-ink;
+  @apply min-h-[44px] w-full rounded-lg bg-surface px-3 py-0 text-[16px] text-ink;
   border: 1px solid #d7dce5;
 }
 
@@ -1032,14 +1036,14 @@ input:focus-visible {
   min-height: 38px;
   align-items: center;
   color: #566174;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .field-help {
   display: block;
   margin-top: 6px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -1048,7 +1052,7 @@ input:focus-visible {
   display: block;
   margin-top: 6px;
   color: #a52a2a;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .form-errors {
@@ -1058,7 +1062,7 @@ input:focus-visible {
 .profile-intro {
   margin: -8px 0 18px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.6;
 }
 
@@ -1076,7 +1080,7 @@ input:focus-visible {
 
 .notice-success[role="status"] {
   display: block;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .company-page-content {
@@ -1107,13 +1111,13 @@ input:focus-visible {
 
 .status-filter-field label,
 .company-filter-field label {
-  @apply text-[12px] font-bold;
+  @apply text-[14px] font-bold;
   color: #364155;
 }
 
 .status-filter-field .form-control,
 .company-filter-field .form-control {
-  @apply min-h-[40px] w-full rounded-lg bg-surface px-[9px] py-0 text-[12px] text-ink;
+  @apply min-h-[40px] w-full rounded-lg bg-surface px-[9px] py-0 text-[14px] text-ink;
   border: 1px solid #d7dce5;
 }
 
@@ -1150,7 +1154,7 @@ input:focus-visible {
   border-radius: 6px;
   background: #f7f9fc;
   color: #58657a;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .status-card-name {
@@ -1160,25 +1164,25 @@ input:focus-visible {
 .status-card-name h2 {
   margin: 0;
   color: #263248;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .status-card-name p {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .status-card-created {
   display: grid;
   gap: 4px;
   color: #58657a;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .status-card-created span {
   color: #8a93a1;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -1201,7 +1205,7 @@ input:focus-visible {
 .status-form label,
 .status-form .field-label {
   color: #364155;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -1214,12 +1218,16 @@ input:focus-visible {
   flex: none;
   margin-left: auto;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .system-log-panel {
   padding: 0;
   overflow: hidden;
+}
+
+.system-log-filter-form .status-filter-actions {
+  flex-wrap: wrap;
 }
 
 .system-log-table-wrap {
@@ -1230,7 +1238,7 @@ input:focus-visible {
   width: 100%;
   border-collapse: collapse;
   color: #455166;
-  font-size: 12px;
+  font-size: 14px;
   text-align: left;
 }
 
@@ -1244,7 +1252,7 @@ input:focus-visible {
 .system-log-table th {
   background: #f8f9fb;
   color: #596579;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1256,7 +1264,7 @@ input:focus-visible {
 
 .system-log-table td code {
   color: #58657a;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .system-log-table time {
@@ -1270,7 +1278,7 @@ input:focus-visible {
   gap: 12px;
   padding: 14px 16px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .system-log-pagination > div {
@@ -1323,14 +1331,14 @@ input:focus-visible {
   overflow-wrap: anywhere;
   margin: 0;
   color: #263248;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .user-card-name p {
   overflow-wrap: anywhere;
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .user-edit-button {
@@ -1346,14 +1354,14 @@ input:focus-visible {
 
 .user-card-details span,
 .company-card-details span {
-  @apply grid min-w-0 gap-[3px] text-[11px];
+  @apply grid min-w-0 gap-[3px] text-[13px];
   overflow-wrap: anywhere;
   color: #5e6879;
 }
 
 .user-card-details strong,
 .company-card-details strong {
-  @apply text-[9px] font-bold uppercase;
+  @apply text-[11px] font-bold uppercase;
   color: #8a93a1;
 }
 
@@ -1372,7 +1380,7 @@ input:focus-visible {
 
 .user-form .field label {
   color: #364155;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -1426,13 +1434,13 @@ input:focus-visible {
   overflow-wrap: anywhere;
   margin: 0;
   color: #263248;
-  font-size: 15px;
+  font-size: 17px;
 }
 
 .company-card-name p {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .company-card-details {
@@ -1453,14 +1461,14 @@ input:focus-visible {
 
 .company-empty-state strong {
   color: #455166;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .company-empty-state p {
   max-width: 40ch;
   margin: 0 0 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -1490,13 +1498,13 @@ input:focus-visible {
 
 .field-label-row label {
   color: #364155;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
 }
 
 .required-indicator {
   color: #8a5b1d;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -1573,6 +1581,7 @@ input:focus-visible {
     position: relative;
     height: auto;
     min-height: 0;
+    overflow: visible;
     padding: 14px 18px;
   }
 
@@ -1745,11 +1754,11 @@ input:focus-visible {
 
   .metric-label {
     min-height: 25px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .metric-caption {
-    font-size: 8px;
+    font-size: 10px;
   }
 
   .dashboard-grid,
@@ -1845,7 +1854,7 @@ input:focus-visible {
   }
 
   .module-card h3 {
-    font-size: 11px;
+    font-size: 13px;
   }
 }
 
