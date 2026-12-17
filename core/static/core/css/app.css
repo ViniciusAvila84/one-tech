@@ -54,7 +54,7 @@ input:focus-visible {
   max-width: 100%;
   padding: 8px;
   border-radius: 10px;
-  background: #fff;
+  background: transparent;
   text-decoration: none;
 }
 
@@ -66,7 +66,7 @@ input:focus-visible {
 }
 
 .brand-auth img {
-  width: 120px;
+  width: 260px;
 }
 
 .eyebrow {

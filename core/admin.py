@@ -9,7 +9,7 @@ from .models import Status, SystemLog, User
 class OneTechUserAdmin(UserAdmin):
     fieldsets = UserAdmin.fieldsets + (
         (
-            "Acesso One Tech",
+            "Acesso Conecta",
             {"fields": ("role", "status", "company", "must_change_password")},
         ),
     )
