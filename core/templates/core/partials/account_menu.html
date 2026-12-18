@@ -6,7 +6,7 @@
     <span class="avatar" aria-hidden="true">{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}</span>
   {% endif %}
   <div class="account-identity">
-    <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+    <strong title="{{ request.user.get_full_name|default:request.user.username }}">{{ request.user.get_full_name|default:request.user.username }}</strong>
     <span>{{ request.user.get_role_display }}</span>
   </div>
   {% if request.resolver_match.url_name != "profile" %}

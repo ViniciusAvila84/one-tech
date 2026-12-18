@@ -396,6 +396,14 @@ class ProfileTests(TestCase):
 
         self.assertNotContains(response, "autofocus")
 
+    def test_account_name_keeps_full_text_available_when_truncated(self):
+        self.user.first_name = "Nome" * 25
+        self.user.save(update_fields=["first_name"])
+
+        response = self.client.get(reverse("home"))
+
+        self.assertContains(response, f'title="{self.user.first_name}"')
+
     def test_profile_updates_user_details_and_photo(self):
         image_buffer = BytesIO()
         Image.new("RGB", (32, 32), color="navy").save(image_buffer, format="PNG")
