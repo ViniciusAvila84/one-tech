@@ -42,7 +42,7 @@ def create_test_user(**kwargs):
 class AuthenticationTests(TestCase):
     def test_brand_logos_are_available_on_access_screens_and_sidebar(self):
         logo = "core/images/conecta-logo.png"
-        favicon = "core/images/conecta-favicon.png"
+        favicon = "core/images/conecta-favicon-round.png"
         self.assertIsNotNone(finders.find(logo))
         self.assertIsNotNone(finders.find(favicon))
 
@@ -83,6 +83,24 @@ class AuthenticationTests(TestCase):
         self.assertContains(response, f'href="{static(favicon)}"')
         self.assertContains(response, 'alt="Conecta"')
         self.assertNotContains(response, "OneTech")
+
+    def test_favicon_has_a_round_transparent_background(self):
+        path = finders.find("core/images/conecta-favicon-round.png")
+        self.assertIsNotNone(path)
+        with Image.open(path) as favicon:
+            self.assertEqual(favicon.width, favicon.height)
+            alpha = favicon.convert("RGBA").getchannel("A")
+            width, height = favicon.size
+            for point in (
+                (0, 0),
+                (width - 1, 0),
+                (0, height - 1),
+                (width - 1, height - 1),
+                (width // 10, height // 10),
+            ):
+                self.assertEqual(alpha.getpixel(point), 0)
+            self.assertEqual(alpha.getpixel((width // 2, height // 2)), 255)
+            self.assertGreater(alpha.getpixel((width // 2, 1)), 0)
 
     def test_django_superuser_creation_defaults_to_super_admin_role(self):
         user = User.objects.create_superuser(
