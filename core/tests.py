@@ -45,6 +45,7 @@ class AuthenticationTests(TestCase):
         favicon = "core/images/conecta-favicon-round.png"
         self.assertIsNotNone(finders.find(logo))
         self.assertIsNotNone(finders.find(favicon))
+        favicon_url = f"{static(favicon)}?v=2"
 
         access_urls = [
             reverse("login"),
@@ -60,7 +61,7 @@ class AuthenticationTests(TestCase):
             with self.subTest(url=url):
                 response = self.client.get(url)
                 self.assertContains(response, f'src="{static(logo)}"')
-                self.assertContains(response, f'href="{static(favicon)}"')
+                self.assertContains(response, f'href="{favicon_url}"')
                 self.assertContains(response, 'alt="Conecta"')
                 if url == reverse("login"):
                     self.assertContains(response, "Product by <strong>OneTech</strong>")
@@ -80,7 +81,7 @@ class AuthenticationTests(TestCase):
         user.save(update_fields=["must_change_password"])
         response = self.client.get(reverse("home"))
         self.assertContains(response, f'src="{static(logo)}"')
-        self.assertContains(response, f'href="{static(favicon)}"')
+        self.assertContains(response, f'href="{favicon_url}"')
         self.assertContains(response, 'alt="Conecta"')
         self.assertNotContains(response, "OneTech")
 
