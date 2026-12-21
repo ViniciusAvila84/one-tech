@@ -1,9 +1,14 @@
 import uuid
 
 from django.core.validators import FileExtensionValidator
-from django.db import models
+from django.db import models, transaction
 
-from .files import client_company_logo_upload_to, validate_company_logo
+from ..file_management import copy_file_to_directory, delete_unreferenced_file
+from .files import (
+    client_company_logo_directory,
+    client_company_logo_upload_to,
+    validate_company_logo,
+)
 from .office import Office
 from .status import Status, get_active_status_id
 
@@ -55,3 +60,31 @@ class Company(models.Model):
 
     def __str__(self):
         return self.name
+
+    def save(self, *args, **kwargs):
+        update_fields = kwargs.get("update_fields")
+        may_change_office = update_fields is None or bool(
+            {"office", "office_id"} & set(update_fields)
+        )
+        using = kwargs.get("using") or self._state.db or "default"
+        with transaction.atomic(using=using):
+            old_name = None
+            if not self._state.adding and may_change_office:
+                previous = (
+                    type(self).objects.using(using).select_for_update()
+                    .filter(pk=self.pk).values("office_id", "logo").first()
+                )
+                if previous and previous["office_id"] != self.office_id:
+                    old_name = previous["logo"]
+                    if old_name and old_name == self.logo.name:
+                        copied = copy_file_to_directory(
+                            self.logo, client_company_logo_directory(self)
+                        )
+                        if copied and update_fields is not None:
+                            kwargs["update_fields"] = set(update_fields) | {"logo"}
+            super().save(*args, **kwargs)
+            if old_name and old_name != self.logo.name:
+                transaction.on_commit(
+                    lambda: delete_unreferenced_file(self.logo.storage, old_name),
+                    using=using,
+                )

@@ -1,7 +1,20 @@
 import uuid
 from pathlib import Path
 
+from django.core.files.storage import default_storage
 from django.core.exceptions import ValidationError
+from django.utils import timezone
+from django.utils.text import slugify
+
+
+def build_office_storage_path(name, office_id, created_at=None):
+    slug = slugify(name)[:48].strip("-") or "escritorio"
+    timestamp = (created_at or timezone.now()).strftime("%Y%m%d-%H%M%S")
+    return f"offices/{slug}-{timestamp}-{uuid.UUID(str(office_id)).hex}"
+
+
+def ensure_office_directory(path):
+    Path(default_storage.path(path)).mkdir(parents=True, exist_ok=True)
 
 
 def validate_profile_photo(image):
@@ -11,26 +24,29 @@ def validate_profile_photo(image):
         raise ValidationError("A imagem não pode exceder 4096 × 4096 pixels.")
 
 
+def user_profile_directory(instance):
+    if instance.office_id:
+        return f"{instance.office.storage_path}/users/{instance.pk}/profile"
+    return f"system/users/{instance.pk}/profile"
+
+
+def client_company_logo_directory(instance):
+    return f"{instance.office.storage_path}/companies/{instance.pk}/logos"
+
+
 def profile_photo_upload_to(instance, filename):
     extension = Path(filename).suffix.lower()
-    if instance.office_id:
-        folder = f"offices/{instance.office_id}/users/{instance.pk}/profile"
-    else:
-        folder = f"system/users/{instance.pk}/profile"
-    return f"{folder}/{uuid.uuid4().hex}{extension}"
+    return f"{user_profile_directory(instance)}/{uuid.uuid4().hex}{extension}"
 
 
 def office_logo_upload_to(instance, filename):
     extension = Path(filename).suffix.lower()
-    return f"offices/{instance.pk}/logos/{uuid.uuid4().hex}{extension}"
+    return f"{instance.storage_path}/logos/{uuid.uuid4().hex}{extension}"
 
 
 def client_company_logo_upload_to(instance, filename):
     extension = Path(filename).suffix.lower()
-    return (
-        f"offices/{instance.office_id}/companies/{instance.pk}/logos/"
-        f"{uuid.uuid4().hex}{extension}"
-    )
+    return f"{client_company_logo_directory(instance)}/{uuid.uuid4().hex}{extension}"
 
 
 def company_logo_upload_to(instance, filename):
@@ -43,7 +59,7 @@ def company_document_upload_to(instance, filename):
         raise ValidationError("O arquivo deve estar vinculado a um escritório.")
     extension = Path(filename).suffix.lower()
     return (
-        f"offices/{instance.office_id}/documents/"
+        f"{instance.office.storage_path}/documents/"
         f"{uuid.uuid4().hex}{extension}"
     )
 

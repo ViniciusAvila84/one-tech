@@ -14,8 +14,12 @@ from django.core.exceptions import ValidationError
 from django.http import HttpResponseRedirect
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import RequestFactory, TestCase
+from django.core.files.storage import default_storage
+from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
+from django.test import RequestFactory, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.templatetags.static import static
 from django.utils import timezone
@@ -29,6 +33,18 @@ from .views.system_logs import system_log_export
 
 
 User = get_user_model()
+
+
+def setUpModule():
+    global test_media_directory, test_media_settings
+    test_media_directory = TemporaryDirectory()
+    test_media_settings = override_settings(MEDIA_ROOT=test_media_directory.name)
+    test_media_settings.enable()
+
+
+def tearDownModule():
+    test_media_settings.disable()
+    test_media_directory.cleanup()
 
 
 def create_test_user(**kwargs):
@@ -942,7 +958,7 @@ class OfficeRegistrationTests(TestCase):
                 self.assertTrue(os.path.isfile(office.logo.path))
                 self.assertTrue(
                     office.logo.name.startswith(
-                        f"offices/{office.pk}/logos/"
+                        f"{office.storage_path}/logos/"
                     )
                 )
 
@@ -1111,7 +1127,7 @@ class PrivateFileAccessTests(TestCase):
                 )
                 self.assertTrue(
                     self.company_user.profile_photo.name.startswith(
-                        f"offices/{self.office.pk}/users/"
+                        f"{self.office.storage_path}/users/"
                         f"{self.company_user.pk}/profile/"
                     )
                 )
@@ -1198,6 +1214,196 @@ class PrivateFileAccessTests(TestCase):
                 )
                 self.assertEqual(response.status_code, 200)
                 self._close_file_response(response)
+
+
+class OfficeFileOrganizationTests(TestCase):
+    def test_office_directory_is_unique_created_and_stable_after_rename(self):
+        office = Office.objects.create(name="Escritório São João")
+        other = Office.objects.create(name="Escritório São João")
+
+        self.assertRegex(
+            office.storage_path,
+            rf"^offices/escritorio-sao-joao-\d{{8}}-\d{{6}}-{office.pk.hex}$",
+        )
+        self.assertNotEqual(office.storage_path, other.storage_path)
+        self.assertTrue(os.path.isdir(default_storage.path(office.storage_path)))
+        original_path = office.storage_path
+        office.name = "Novo nome"
+        office.save()
+        office.refresh_from_db()
+        self.assertEqual(office.storage_path, original_path)
+
+    def test_existing_files_are_moved_to_office_and_audited(self):
+        office = Office.objects.create(name="Escritório de origem")
+        company = Company.objects.create(office=office, name="Cliente")
+        user = User.objects.create_user(username="legacy-photo", office=office)
+        original_names = [
+            default_storage.save("legacy/office.png", ContentFile(b"office")),
+            default_storage.save("legacy/company.png", ContentFile(b"company")),
+            default_storage.save("legacy/user.png", ContentFile(b"user")),
+        ]
+        Office.objects.filter(pk=office.pk).update(logo=original_names[0])
+        Company.objects.filter(pk=company.pk).update(logo=original_names[1])
+        User.objects.filter(pk=user.pk).update(profile_photo=original_names[2])
+
+        output = StringIO()
+        call_command("organize_office_files", "--dry-run", stdout=output)
+        self.assertIn("3 arquivo(s) precisam ser transferidos", output.getvalue())
+        self.assertTrue(all(default_storage.exists(name) for name in original_names))
+
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command("organize_office_files", stdout=StringIO())
+        office.refresh_from_db()
+        company.refresh_from_db()
+        user.refresh_from_db()
+        for field, content in (
+            (office.logo, b"office"),
+            (company.logo, b"company"),
+            (user.profile_photo, b"user"),
+        ):
+            self.assertTrue(field.name.startswith(f"{office.storage_path}/"))
+            with field.open("rb") as saved:
+                self.assertEqual(saved.read(), content)
+        self.assertTrue(all(not default_storage.exists(name) for name in original_names))
+        self.assertEqual(
+            SystemLog.objects.filter(
+                actor_id="System",
+                office=office,
+                system_log__startswith="Organize ",
+            ).count(),
+            3,
+        )
+        output = StringIO()
+        call_command("organize_office_files", stdout=output)
+        self.assertIn("0 arquivo(s) transferidos", output.getvalue())
+
+    def test_missing_legacy_file_stops_before_moving_any_file(self):
+        office = Office.objects.create(name="Escritório com arquivo ausente")
+        company = Company.objects.create(office=office, name="Cliente")
+        old_name = default_storage.save("legacy/present.png", ContentFile(b"present"))
+        Office.objects.filter(pk=office.pk).update(logo=old_name)
+        Company.objects.filter(pk=company.pk).update(logo="legacy/missing.png")
+
+        with self.assertRaisesMessage(CommandError, "Arquivo não encontrado"):
+            call_command("organize_office_files", stdout=StringIO())
+        office.refresh_from_db()
+        self.assertEqual(office.logo.name, old_name)
+        self.assertTrue(default_storage.exists(old_name))
+
+    def test_shared_source_is_kept_while_another_record_uses_it(self):
+        office = Office.objects.create(name="Escritório")
+        global_user = User.objects.create_user(
+            username="global-shared-photo", role=User.Role.CONSULTANT
+        )
+        old_name = default_storage.save("legacy/shared.png", ContentFile(b"shared"))
+        Office.objects.filter(pk=office.pk).update(logo=old_name)
+        User.objects.filter(pk=global_user.pk).update(profile_photo=old_name)
+
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command("organize_office_files", stdout=StringIO())
+        office.refresh_from_db()
+        global_user.refresh_from_db()
+        self.assertNotEqual(office.logo.name, old_name)
+        self.assertEqual(global_user.profile_photo.name, old_name)
+        self.assertTrue(default_storage.exists(old_name))
+
+    def test_files_follow_users_and_companies_when_office_changes(self):
+        old_office = Office.objects.create(name="Escritório anterior")
+        new_office = Office.objects.create(name="Novo escritório")
+        company = Company.objects.create(office=old_office, name="Cliente")
+        user = User.objects.create_user(username="transferred", office=old_office)
+        company.logo.save("logo.png", ContentFile(b"logo"), save=True)
+        user.profile_photo.save("photo.png", ContentFile(b"photo"), save=True)
+        old_logo = company.logo.name
+        old_photo = user.profile_photo.name
+
+        with self.captureOnCommitCallbacks(execute=True):
+            company.office = new_office
+            company.save(update_fields=["office"])
+            user.office = new_office
+            user.save(update_fields=["office"])
+
+        company.refresh_from_db()
+        user.refresh_from_db()
+        self.assertTrue(company.logo.name.startswith(f"{new_office.storage_path}/"))
+        self.assertTrue(user.profile_photo.name.startswith(f"{new_office.storage_path}/"))
+        self.assertFalse(default_storage.exists(old_logo))
+        self.assertFalse(default_storage.exists(old_photo))
+        with company.logo.open("rb") as logo:
+            self.assertEqual(logo.read(), b"logo")
+        with user.profile_photo.open("rb") as photo:
+            self.assertEqual(photo.read(), b"photo")
+
+    def test_missing_file_prevents_changing_office(self):
+        old_office = Office.objects.create(name="Escritório anterior")
+        new_office = Office.objects.create(name="Novo escritório")
+        user = User.objects.create_user(username="missing-photo", office=old_office)
+        User.objects.filter(pk=user.pk).update(profile_photo="legacy/missing.png")
+        user.refresh_from_db()
+        user.office = new_office
+
+        with self.assertRaises(FileNotFoundError):
+            user.save(update_fields=["office"])
+        user.refresh_from_db()
+        self.assertEqual(user.office_id, old_office.pk)
+        self.assertEqual(user.profile_photo.name, "legacy/missing.png")
+
+    def test_failed_copy_verification_preserves_original_and_office(self):
+        old_office = Office.objects.create(name="Escritório anterior")
+        new_office = Office.objects.create(name="Novo escritório")
+        user = User.objects.create_user(username="failed-copy", office=old_office)
+        user.profile_photo.save("photo.png", ContentFile(b"photo"), save=True)
+        old_name = user.profile_photo.name
+        user.office = new_office
+
+        with patch("core.file_management.file_digest", side_effect=[b"old", b"new"]):
+            with self.assertRaisesMessage(OSError, "Falha ao verificar"):
+                user.save(update_fields=["office"])
+        user.refresh_from_db()
+        self.assertEqual(user.office_id, old_office.pk)
+        self.assertEqual(user.profile_photo.name, old_name)
+        self.assertTrue(default_storage.exists(old_name))
+
+    def test_replacing_file_during_transfer_removes_old_file(self):
+        old_office = Office.objects.create(name="Escritório anterior")
+        new_office = Office.objects.create(name="Novo escritório")
+        company = Company.objects.create(office=old_office, name="Cliente")
+        company.logo.save("old.png", ContentFile(b"old"), save=True)
+        old_name = company.logo.name
+
+        with self.captureOnCommitCallbacks(execute=True):
+            company.office = new_office
+            company.logo = ContentFile(b"new", name="new.png")
+            company.save()
+        company.refresh_from_db()
+        self.assertTrue(company.logo.name.startswith(f"{new_office.storage_path}/"))
+        self.assertFalse(default_storage.exists(old_name))
+        with company.logo.open("rb") as logo:
+            self.assertEqual(logo.read(), b"new")
+
+
+class OfficeStorageMigrationTests(TransactionTestCase):
+    def test_existing_office_gets_storage_path_without_changing_its_logo(self):
+        previous = [("core", "0006_office_departments")]
+        current = [("core", "0007_office_storage_path")]
+        executor = MigrationExecutor(connection)
+        try:
+            executor.migrate(previous)
+            apps = executor.loader.project_state(previous).apps
+            old_office = apps.get_model("core", "Office").objects.create(
+                name="Escritório antigo",
+                status=apps.get_model("core", "Status").objects.get(code="active"),
+                logo="legacy/logo.png",
+            )
+
+            executor = MigrationExecutor(connection)
+            executor.migrate(current)
+            office = Office.objects.get(pk=old_office.pk)
+            self.assertTrue(office.storage_path.startswith("offices/escritorio-antigo-"))
+            self.assertTrue(office.storage_path.endswith(office.pk.hex))
+            self.assertEqual(office.logo.name, "legacy/logo.png")
+        finally:
+            MigrationExecutor(connection).migrate(current)
 
 
 class StatusManagementTests(TestCase):

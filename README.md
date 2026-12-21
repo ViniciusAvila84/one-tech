@@ -232,7 +232,16 @@ No painel, use **Editar** ao lado do nome da conta para abrir o próprio perfil;
 
 A senha pode ser alterada na mesma página, informando a senha atual e confirmando a nova senha. O sistema mantém a sessão autenticada após a troca. Administradores de Escritório podem atribuir o nível Administrador ao criar uma conta, mas não promover uma conta existente de Analista para Administrador. Super Admins podem gerenciar os níveis das contas existentes; nenhum formulário da aplicação permite elevar um Administrador ou Analista para Super Admin.
 
-Arquivos são organizados por Escritório: logos em `offices/<uuid>/logos/`, fotos de usuários em `offices/<uuid>/users/<uuid>/profile/`, logos de Empresas clientes em `offices/<uuid>/companies/<uuid>/logos/` e documentos em `offices/<uuid>/documents/`. Fotos de Super Admins e Consultores, que não pertencem a um Escritório, ficam em `system/users/<uuid>/profile/`. A pasta lógica do Escritório passa a existir no armazenamento quando o primeiro arquivo é gravado; não criamos diretórios vazios, pois storages de objetos como S3 trabalham com prefixos, não com pastas reais.
+Ao cadastrar um Escritório, o sistema cria uma pasta física privada em `media/offices/<nome>-<data-hora>-<uuid>/` e registra seu caminho relativo no cadastro. O nome da pasta permanece estável se o Escritório for renomeado. Nela ficam logos do Escritório, fotos de seus usuários e logos de suas Empresas clientes, em subpastas separadas; o prefixo de documentos futuros também usa essa pasta. Fotos de usuários sem Escritório ficam em `system/users/<uuid>/profile/`. Ao transferir um usuário ou uma Empresa cliente, seu arquivo cadastrado acompanha o novo vínculo.
+
+Esta organização depende de armazenamento local compartilhado e persistente, como o volume de mídia configurado para produção; um backend de objetos sem diretórios físicos exige adaptação. A migração de banco preenche os caminhos dos Escritórios existentes sem alterar seus arquivos. Para transferir os arquivos já cadastrados, primeiro faça backup do banco e da mídia e interrompa todas as operações de escrita da aplicação. Com a nova versão e suas migrações aplicadas, execute:
+
+```powershell
+python manage.py organize_office_files --dry-run
+python manage.py organize_office_files
+```
+
+O comando verifica previamente os arquivos cadastrados, copia e confere seu conteúdo antes de atualizar os registros, remove a origem somente após a confirmação e registra as alterações como `System`. Em caso de erro, interrompa a operação e corrija a causa antes de executá-lo novamente; arquivos sem registro no banco não são transferidos automaticamente. Mantenha a aplicação sem gravações durante toda a operação para evitar alterações concorrentes.
 
 Os arquivos locais ficam em `media/`, excluídos do Git, e não são publicados diretamente pela URL de mídia. As imagens são entregues por endpoints autenticados, que autorizam o próprio usuário, usuários do mesmo Escritório ou Super Admins e Consultores, conforme o arquivo. Para PDFs, CSVs e outros documentos, manteremos o mesmo padrão: armazenamento privado e download por uma rota que valide o Escritório do usuário. Em produção, use armazenamento persistente privado, não exponha `MEDIA_ROOT` diretamente pelo servidor web e faça backup conforme a política de retenção do sistema.
 
