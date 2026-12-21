@@ -104,12 +104,12 @@ class Migration(migrations.Migration):
         migrations.RunSQL(
             sql=(
                 'DROP INDEX IF EXISTS "core_company_status_id_ef68cc89";',
-                'CREATE INDEX "core_office_status_id_0164173b" '
+                'CREATE INDEX IF NOT EXISTS "core_office_status_id_0164173b" '
                 'ON "core_office" ("status_id");',
             ),
             reverse_sql=(
                 'DROP INDEX IF EXISTS "core_office_status_id_0164173b";',
-                'CREATE INDEX "core_company_status_id_ef68cc89" '
+                'CREATE INDEX IF NOT EXISTS "core_company_status_id_ef68cc89" '
                 'ON "core_office" ("status_id");',
             ),
         ),
