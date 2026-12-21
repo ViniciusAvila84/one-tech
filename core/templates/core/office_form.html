@@ -1,0 +1,94 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}{% if is_editing %}Editar escritório{% else %}Cadastrar escritório{% endif %} | Conecta{% endblock %}
+{% block body_class %}app-page{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  {% include "core/partials/sidebar.html" %}
+
+  <main class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="{% url 'office_list' %}">Escritórios</a>
+        <span aria-hidden="true">/</span>
+        <strong>{% if is_editing %}Editar{% else %}Cadastrar{% endif %}</strong>
+      </div>
+      {% include "core/partials/account_menu.html" %}
+    </header>
+
+    <div class="dashboard-content company-page-content">
+      <section class="welcome-row">
+        <div>
+          <span class="eyebrow">CADASTROS</span>
+          <h1>{% if is_editing %}Editar escritório{% else %}Cadastrar escritório{% endif %}</h1>
+          <p class="page-lead">Informe os dados do escritório. Somente o nome cadastrado é obrigatório.</p>
+        </div>
+        <a class="button button-quiet" href="{% url 'office_list' %}">Voltar para escritórios</a>
+      </section>
+
+      <section class="panel company-form-panel">
+        {% if form.non_field_errors %}
+          <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" class="company-form" data-company-form>
+          {% csrf_token %}
+          <div class="company-form-grid">
+            {% for field in form %}
+              {% if field.name != 'fiscal_enabled' and field.name != 'accounting_enabled' and field.name != 'personnel_enabled' %}
+              <div class="field{% if field.name == 'name' or field.name == 'logo' or field.name == 'user_log' %} field-full{% endif %}">
+                <div class="field-label-row">
+                  {{ field.label_tag }}
+                  {% if field.required %}<span class="required-indicator">Obrigatório</span>{% endif %}
+                </div>
+                {{ field }}
+                {% for error in field.errors %}
+                  <span class="field-error" role="alert">{{ error }}</span>
+                {% endfor %}
+                {% if field.help_text %}
+                  <small class="field-help">{{ field.help_text }}</small>
+                {% endif %}
+                {% if field.name == "postal_code" %}
+                  <small id="postal-code-status" class="field-help" role="status" aria-live="polite"></small>
+                {% endif %}
+                {% if field.name == "logo" %}
+                  {% if is_editing and office.logo %}
+                    <small class="field-help">Logo atual</small>
+                    <img class="company-logo-preview" src="{% url 'office_logo' office.pk %}" alt="Logo atual do escritório {{ office.name }}" width="90" height="90">
+                  {% endif %}
+                  <img id="company-logo-preview" class="company-logo-preview" alt="Prévia do logo selecionado" width="90" height="90" hidden>
+                {% endif %}
+              </div>
+              {% endif %}
+            {% endfor %}
+            <fieldset class="field-full">
+              <legend class="field-label">Perfil do escritório</legend>
+              <p class="field-help">Selecione os departamentos contratados pelo escritório.</p>
+              {% for field in form %}
+                {% if field.name == 'fiscal_enabled' or field.name == 'accounting_enabled' or field.name == 'personnel_enabled' %}
+                  <div>
+                    <label for="{{ field.id_for_label }}">{{ field }} {{ field.label }}</label>
+                    {% for error in field.errors %}
+                      <span class="field-error" role="alert">{{ error }}</span>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </fieldset>
+          </div>
+
+          <div class="company-form-actions">
+            <a class="button button-quiet" href="{% url 'office_list' %}">Cancelar</a>
+            <button class="button button-primary" type="submit">{% if is_editing %}Salvar alterações{% else %}Salvar escritório{% endif %}</button>
+          </div>
+        </form>
+      </section>
+
+      <footer class="dashboard-footer">Conecta <span aria-hidden="true">·</span> Portal contábil em desenvolvimento</footer>
+    </div>
+  </main>
+</div>
+<script src="{% static 'core/js/company_form.js' %}" defer></script>
+{% endblock %}

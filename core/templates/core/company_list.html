@@ -18,7 +18,7 @@
         <div>
           <span class="eyebrow">CADASTROS</span>
           <h1>Empresas</h1>
-          <p class="page-lead">Cadastre e consulte as empresas atendidas pelo escritório.</p>
+          <p class="page-lead">{% if show_office %}Consulte e gerencie as empresas clientes vinculadas aos escritórios. Elas não terão acesso à plataforma.{% else %}Cadastre e consulte as empresas clientes deste escritório. Elas não terão acesso à plataforma.{% endif %}</p>
         </div>
         <a class="button button-primary" href="{% url 'company_create' %}">Cadastrar empresa</a>
       </section>
@@ -63,6 +63,7 @@
               </div>
               <div class="company-card-details">
                 <span><strong>Status</strong>{{ company.status.name }}</span>
+                {% if show_office %}<span><strong>Escritório</strong>{{ company.office.name }}</span>{% endif %}
                 {% if company.cnpj %}<span><strong>CNPJ</strong>{{ company.cnpj }}</span>{% endif %}
                 {% if company.email %}<span><strong>E-mail</strong>{{ company.email }}</span>{% endif %}
                 {% if company.phone %}<span><strong>Telefone</strong>{{ company.phone }}</span>{% endif %}
@@ -80,7 +81,7 @@
         <section class="panel company-empty-state">
           <span class="empty-icon" aria-hidden="true">▤</span>
           <strong>{% if filters_active %}Nenhuma empresa encontrada{% else %}Nenhuma empresa cadastrada{% endif %}</strong>
-          <p>{% if filters_active %}Altere ou limpe os filtros para ver outras empresas.{% else %}Adicione a primeira empresa para começar a organizar os cadastros do escritório.{% endif %}</p>
+          <p>{% if filters_active %}Altere ou limpe os filtros para ver outras empresas.{% else %}Adicione a primeira empresa cliente para começar a organizar os cadastros do escritório.{% endif %}</p>
           {% if filters_active %}
             <a class="button button-quiet" href="{% url 'company_list' %}">Limpar filtros</a>
           {% else %}

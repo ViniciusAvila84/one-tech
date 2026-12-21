@@ -83,7 +83,7 @@ Inclua o arquivo compilado no commit. O deploy não precisa instalar Node.js nem
 
 PostgreSQL é o banco padrão da aplicação. Os dados de conexão vêm de variáveis no `.env`, que não é versionado. SQLite continua disponível apenas quando configurado explicitamente com `DB_ENGINE=sqlite`; não é o banco principal do sistema.
 
-Regra do projeto: todos os modelos próprios do Conecta devem usar UUID como chave primária, sem IDs sequenciais sempre que o banco suportar, exceto o ID numérico sequencial do log do sistema, mantido por decisão de produto. As tabelas internas gerenciadas pelo Django permanecem sob os padrões do framework. Essa convenção também está registrada em `AGENTS.md`. As alterações do esquema devem ser feitas nos modelos e registradas como migrações. A cadeia inicial foi organizada por domínio: `0001_initial` cria o usuário customizado e o catálogo de status exigido por ele, `0002_company` cria empresas e o vínculo do usuário, e `0003_system_logs` cria a auditoria. Para gerar uma nova migração após alterar modelos:
+Regra do projeto: todos os modelos próprios do Conecta devem usar UUID como chave primária, sem IDs sequenciais sempre que o banco suportar, exceto o ID numérico sequencial do log do sistema, mantido por decisão de produto. As tabelas internas gerenciadas pelo Django permanecem sob os padrões do framework. Essa convenção também está registrada em `AGENTS.md`. As alterações do esquema devem ser feitas nos modelos e registradas como migrações. As migrações `0001` a `0004` criam a base, os usuários, os Escritórios e a auditoria; `0005_offices_and_client_companies` transforma o antigo cadastro de empresas em Escritórios, transfere os vínculos de usuário/log para Escritórios e cria as Empresas clientes vinculadas a eles. Para gerar uma nova migração após alterar modelos:
 
 ```powershell
 python manage.py makemigrations
@@ -163,20 +163,23 @@ Esse processo atualiza a aplicação web, não o banco, Caddy, unidades systemd 
 core/
   models/                                Models separados por entidade
     user.py                              Usuário, níveis e autenticação
-    company.py                           Cadastro de empresas
+    office.py                            Cadastro de Escritórios
+    company.py                           Empresas clientes dos Escritórios
     status.py                            Catálogo compartilhado de status
     system_log.py                        Auditoria do sistema
     files.py                             Validação e caminhos privados de arquivos
   forms/                                 Formulários separados por funcionalidade
     auth.py                              Formulários de autenticação
     users.py                             Perfil e gestão de usuários
-    companies.py                         Cadastro e filtros de empresas
+    offices.py                           Cadastro e filtros de Escritórios
+    companies.py                         Cadastro e filtros de empresas clientes
     statuses.py                          Cadastro e filtros de status
     system_logs.py                       Filtros de auditoria
   views/                                 Views/controllers separados por domínio
     auth.py                              Login, primeiro acesso e recuperação
     users.py                             Perfil e gestão de usuários
-    companies.py                         Cadastro e listagem de empresas
+    offices.py                           Cadastro e listagem de Escritórios
+    companies.py                         Cadastro e listagem de empresas clientes
     statuses.py                          Gestão de status
     system_logs.py                       Consulta de auditoria
     dashboard.py                         Painel inicial
@@ -198,34 +201,40 @@ requirements.txt                         Dependências da aplicação
 
 O projeto usa o modelo de usuário próprio desde a primeira migração, autenticação e sessões nativas do Django, proteção CSRF e configurações por ambiente. No Django, as views recebem a requisição e exercem o papel de controllers; por isso, os handlers HTTP ficam agrupados por funcionalidade em `core/views/`, sem uma camada de controllers duplicada. PostgreSQL é usado desde a instalação; as migrações do Django são a fonte versionada da estrutura do banco.
 
-## Cadastro de empresas
+## Escritórios e empresas clientes
 
-O cadastro, a listagem e a edição de **Empresas** ficam em **Configurações → Empresas** e são exclusivos do Super Admin. A listagem permite buscar pelo nome, filtrar por cidade, estado e período de cadastro, e ordenar por nome, cidade, estado ou data. O nome cadastrado é o único campo obrigatório; nome fantasia, CNPJ, contato, endereço e logo são opcionais. Logos aceitam JPG, PNG ou WebP, com os mesmos limites de tamanho e dimensão das fotos de perfil.
+**Escritórios** são os tenants da plataforma. Super Admins e Consultores podem cadastrar, listar e editar Escritórios em **Configurações → Escritórios**. O formulário mantém os campos atuais (nome, nome fantasia, CNPJ, contatos, endereço, status e logo); somente o nome cadastrado é obrigatório.
 
-Empresas e usuários possuem uma chave estrangeira para o catálogo compartilhado de status. O status inicial é **Ativo**; os registros iniciais incluem `active`, `production`, `pending`, `waiting`, `disabled` e `canceled`. Somente Super Admins podem gerenciar o catálogo em **Configurações → Status geral** ou no Django Admin. A listagem mostra a data de criação e permite filtrar por nome/código e período de criação. Todos os status permanecem disponíveis: não podem ser excluídos e, depois de criados, somente o nome pode ser alterado. Cada empresa pode ter seu status alterado no formulário de cadastro/edição.
+O perfil do Escritório permite selecionar independentemente os departamentos Fiscal, Contábil e Pessoal. Os usuários do Escritório veem somente os menus dos departamentos selecionados; Super Admins e Consultores continuam vendo todos. Escritórios existentes e novos formulários começam com os três selecionados, e o perfil pode ser alterado posteriormente. Os submenus são provisórios e ainda não existem funcionalidades ou URLs de departamento; quando forem implementadas, suas views também deverão verificar o acesso do Escritório.
+
+Cada Escritório administra sua própria carteira em **Configurações → Empresas**. Administradores do Escritório podem cadastrar e editar Empresas clientes; Analistas não podem gerenciá-las. Super Admins e Consultores podem consultar e administrar Empresas clientes de todos os Escritórios. Cada registro de Empresa cliente contém os mesmos dados do formulário de Escritório, mais o Escritório proprietário. Essas Empresas são apenas cadastros de clientes: não possuem contas, usuários ou acesso à plataforma.
+
+As consultas e alterações feitas por usuários de Escritório são limitadas ao Escritório vinculado à conta, inclusive listagem, edição, imagens e logs. Um Administrador não consegue trocar o Escritório pelo formulário ou por envio direto. Super Admins e Consultores mantêm acesso global.
+
+Escritórios, Empresas clientes e usuários usam o catálogo compartilhado de status. O status inicial é **Ativo**; os registros iniciais incluem `active`, `production`, `pending`, `waiting`, `disabled` e `canceled`. Super Admins e Consultores podem gerenciar o catálogo em **Configurações → Status geral** ou no Django Admin. A listagem mostra a data de criação e permite filtrar por nome/código e período de criação. Todos os status permanecem disponíveis: não podem ser excluídos e, depois de criados, somente o nome pode ser alterado. O status de Escritórios e Empresas clientes pode ser alterado nos respectivos formulários.
 Para usuários, os status `active` e `production` permitem autenticação; status como `pending`, `waiting`, `disabled` e `canceled` desativam o acesso até que o status seja alterado. O campo técnico `is_active` do Django permanece disponível para bloqueio manual adicional.
 
 Ao informar um CEP brasileiro válido, o formulário consulta o serviço público ViaCEP e preenche logradouro, bairro, cidade e UF. A consulta envia somente o CEP ao ViaCEP; se o serviço estiver indisponível, os campos de endereço continuam editáveis manualmente.
 
 ## Log do sistema e auditoria
 
-Em **Log do sistema**, o Super Admin pode consultar os registros de toda a plataforma. Administradores podem consultar somente os registros vinculados à própria empresa; Analistas não têm acesso. Cada registro mantém um ID numérico sequencial e o ID estável do ator para auditoria, além de uma cópia do nome exibido no momento da ação, empresa associada, ação, observação opcional e data/hora. O ID interno não é exibido na tabela. Registros sem empresa associada, como ações globais ou anônimas, ficam visíveis somente ao Super Admin. Os registros são somente leitura e não podem ser excluídos pela aplicação ou pelo Django Admin.
+Em **Log do sistema**, Super Admins e Consultores podem consultar os registros de toda a plataforma. Administradores podem consultar somente os registros vinculados ao próprio Escritório; Analistas não têm acesso. Cada registro mantém um ID numérico sequencial e o ID estável do ator para auditoria, além de uma cópia do nome exibido no momento da ação, Escritório associado, ação, observação opcional e data/hora. O ID interno não é exibido na tabela. Registros sem Escritório associado, como ações globais ou anônimas, ficam visíveis somente a Super Admins e Consultores. Os registros são somente leitura e não podem ser excluídos pela aplicação ou pelo Django Admin.
 
 A tela permite filtrar por nome ou ID do usuário, ação, observação e período. A lista é paginada em 50 registros por página. A exportação CSV aplica os mesmos filtros e limites de acesso; ela é transmitida em fluxo para suportar um volume grande de registros. Valores iniciados por caracteres que podem ser interpretados como fórmulas por planilhas são escapados na exportação.
 
-Login, falhas de login e logout são registrados automaticamente. Cadastros e edições de empresas, status, perfil e senha registram a ação e o ID do objeto; formulários oferecem um campo opcional para o usuário explicar o motivo. Ações de redefinição/recuperação de senha e a criação inicial via comando também entram no log. O middleware registra como salvaguarda operações HTTP mutáveis bem-sucedidas (POST, PUT, PATCH e DELETE) que ainda não tenham um evento específico.
+Login, falhas de login e logout são registrados automaticamente. Cadastros e edições de Escritórios, Empresas clientes, status, perfil e senha registram a ação e o ID do objeto; formulários oferecem um campo opcional para o usuário explicar o motivo. Ações de redefinição/recuperação de senha e a criação inicial via comando também entram no log. O middleware registra como salvaguarda operações HTTP mutáveis bem-sucedidas (POST, PUT, PATCH e DELETE) que ainda não tenham um evento específico.
 
-Toda nova funcionalidade deve registrar eventos detalhados com `core.audit.record_system_log(request, mensagem, observação_opcional)`. Em tarefas sem uma requisição HTTP, passe `None` como primeiro argumento e use `actor_id="System"`. Em ações do Super Admin direcionadas a uma empresa ou aos usuários dela, informe também `company=empresa` para que o Administrador daquela empresa possa consultar esses eventos. O middleware fornece cobertura genérica para endpoints HTTP, mas não substitui eventos específicos nem a justificativa do usuário quando relevante. A migração preenche o nome dos atores encontrados nos registros antigos, mas mantém esses logs visíveis somente ao Super Admin: como a empresa não era registrada historicamente, não se presume que o vínculo atual do usuário era o mesmo na data da ação.
+Toda nova funcionalidade deve registrar eventos detalhados com `core.audit.record_system_log(request, mensagem, observação_opcional)`. Em tarefas sem uma requisição HTTP, passe `None` como primeiro argumento e use `actor_id="System"`. Em ações direcionadas a um Escritório ou aos usuários/Empresas clientes dele, informe também `office=escritorio` para que os Administradores daquele Escritório possam consultar esses eventos. O middleware fornece cobertura genérica para endpoints HTTP, mas não substitui eventos específicos nem a justificativa do usuário quando relevante. Registros históricos têm o vínculo transferido para o Escritório correspondente durante a migração de esquema.
 
 ## Perfil do usuário
 
 No painel, use **Editar** ao lado do nome da conta para abrir o próprio perfil; não há um item de perfil no menu lateral. É possível alterar nome de usuário, nome, sobrenome, e-mail e foto. Administradores também podem rebaixar o próprio nível para Analista. Depois do rebaixamento, não podem elevar o próprio nível novamente. A foto aceita JPG, PNG ou WebP, com limite de 5 MB e 4096 × 4096 pixels. A opção de remover a foto também está disponível no formulário.
 
-A senha pode ser alterada na mesma página, informando a senha atual e confirmando a nova senha. O sistema mantém a sessão autenticada após a troca. Administradores de empresa podem atribuir o nível Administrador ao criar uma conta, mas não promover uma conta existente de Analista para Administrador. Super Admins podem gerenciar os níveis das contas existentes; nenhum formulário da aplicação permite elevar um Administrador ou Analista para Super Admin.
+A senha pode ser alterada na mesma página, informando a senha atual e confirmando a nova senha. O sistema mantém a sessão autenticada após a troca. Administradores de Escritório podem atribuir o nível Administrador ao criar uma conta, mas não promover uma conta existente de Analista para Administrador. Super Admins podem gerenciar os níveis das contas existentes; nenhum formulário da aplicação permite elevar um Administrador ou Analista para Super Admin.
 
-Fotos e futuros documentos são organizados sob um prefixo por empresa: logos em `companies/<uuid>/logos/`, fotos de usuários em `companies/<uuid>/users/<uuid>/profile/` e documentos em `companies/<uuid>/documents/`. Fotos de Super Admins, que não pertencem a uma empresa, ficam em `system/users/<uuid>/profile/`. A pasta lógica da empresa passa a existir no armazenamento quando o primeiro arquivo é gravado; não criamos diretórios vazios, pois storages de objetos como S3 trabalham com prefixos, não com pastas reais.
+Arquivos são organizados por Escritório: logos em `offices/<uuid>/logos/`, fotos de usuários em `offices/<uuid>/users/<uuid>/profile/`, logos de Empresas clientes em `offices/<uuid>/companies/<uuid>/logos/` e documentos em `offices/<uuid>/documents/`. Fotos de Super Admins e Consultores, que não pertencem a um Escritório, ficam em `system/users/<uuid>/profile/`. A pasta lógica do Escritório passa a existir no armazenamento quando o primeiro arquivo é gravado; não criamos diretórios vazios, pois storages de objetos como S3 trabalham com prefixos, não com pastas reais.
 
-Os arquivos locais ficam em `media/`, excluídos do Git, e não são publicados diretamente pela URL de mídia. As imagens são entregues por endpoints autenticados, que autorizam o próprio usuário, usuários da mesma empresa ou o Super Admin, conforme o arquivo. Para PDFs, CSVs e outros documentos, manteremos o mesmo padrão: armazenamento privado e download por uma rota que valide a empresa do usuário. Em produção, use armazenamento persistente privado, não exponha `MEDIA_ROOT` diretamente pelo servidor web e faça backup conforme a política de retenção do sistema.
+Os arquivos locais ficam em `media/`, excluídos do Git, e não são publicados diretamente pela URL de mídia. As imagens são entregues por endpoints autenticados, que autorizam o próprio usuário, usuários do mesmo Escritório ou Super Admins e Consultores, conforme o arquivo. Para PDFs, CSVs e outros documentos, manteremos o mesmo padrão: armazenamento privado e download por uma rota que valide o Escritório do usuário. Em produção, use armazenamento persistente privado, não exponha `MEDIA_ROOT` diretamente pelo servidor web e faça backup conforme a política de retenção do sistema.
 
 ## Recuperação de senha
 
@@ -256,19 +265,20 @@ Esse escopo é referência de produto, não funcionalidade já entregue. O siste
 
 O modelo de usuário suporta estes níveis:
 
-- **Super Admin** (`super_admin`): conta inicial com acesso total ao Django Admin.
-- **Administrador** (`admin`): pode cadastrar e administrar usuários vinculados somente à própria empresa.
+- **Super Admin** (`super_admin`): conta inicial com acesso total ao Django Admin; pode criar Consultores.
+- **Consultor** (`consultant`): usuário da equipe Conecta, sem vínculo com Escritório, com acesso global aos Escritórios, Empresas clientes, usuários, status, logs e ao Django Admin. Pode administrar contas de Escritórios, mas não criar nem atribuir os níveis Consultor ou Super Admin.
+- **Administrador** (`admin`): pode cadastrar e administrar usuários vinculados somente ao próprio Escritório, além de gerir suas Empresas clientes.
 - **Analista** (`analyst`): nível operacional.
 
-O login protege a página inicial e apresenta o nome do usuário autenticado. O Django Admin em `/admin/` e o menu **Configurações** são exclusivos do Super Admin, inclusive quando acessados diretamente pela URL. Administradores de empresa não recebem acesso ao Django Admin.
+O login protege a página inicial e apresenta o nome do usuário autenticado. O Django Admin em `/admin/` e o menu **Configurações** estão disponíveis para Super Admins e Consultores, inclusive quando acessados diretamente pela URL. Consultores podem consultar e editar usuários de Escritórios, mas não usuários Super Admin ou Consultor pelo Django Admin. Administradores de Escritório não recebem acesso ao Django Admin.
 
-Para provisionar uma conta adicional por linha de comando, informe `--role admin` ou `--role analyst`, a senha e `--company-id` com o UUID da empresa. O comando é idempotente e nunca redefine contas existentes.
+Para provisionar uma conta adicional por linha de comando, informe `--role admin` ou `--role analyst`, a senha e `--office-id` com o UUID do Escritório. O alias `--company-id` permanece disponível durante a transição. O comando é idempotente e nunca redefine contas existentes.
 
 ## Cadastro de usuários
 
-Super Admins e Administradores podem cadastrar e editar contas em **Usuários**. O Super Admin pode gerenciar usuários de qualquer empresa; o Administrador lista, cadastra e edita somente usuários da própria empresa. Para Administradores, a empresa fica fixa no formulário e não pode ser alterada nem por envio direto de outra empresa. Cada usuário criado nesse fluxo pode receber somente os níveis **Administrador** ou **Analista**; a conta Super Admin inicial não aparece para edição nesse cadastro. São informados usuário, nome, sobrenome, e-mail, empresa, nível de acesso, status, foto e senha inicial. Uma senha temporária definida ao cadastrar ou redefinir a senha exige troca no próximo acesso. Até concluir a troca, o usuário não acessa outras áreas da plataforma.
+Super Admins, Consultores e Administradores podem cadastrar e editar contas em **Usuários**. Super Admins e Consultores podem gerenciar usuários de todos os Escritórios; Consultores não podem criar ou editar contas Consultor ou Super Admin. O Super Admin pode criar Consultores, que não possuem Escritório; contas de Administrador e Analista continuam obrigatoriamente vinculadas a um Escritório. O Administrador lista, cadastra e edita somente usuários do próprio Escritório, que fica fixo no formulário e não pode ser alterado nem por envio direto. Administradores e Consultores podem criar somente contas Administrador ou Analista. São informados usuário, nome, sobrenome, e-mail, Escritório, nível de acesso, status, foto e senha inicial. Uma senha temporária definida ao cadastrar ou redefinir a senha exige troca no próximo acesso. Até concluir a troca, o usuário não acessa outras áreas da plataforma.
 
-A empresa é protegida por relacionamento no banco: contas não Super Admin não podem ser salvas sem uma empresa. A exclusão de empresas vinculadas a usuários fica bloqueada. Administradores e Analistas não têm acesso ao Django Admin; somente Super Admins podem entrar. Uma migração de dados remove acesso administrativo de contas de empresa já existentes. Alterações de usuários e trocas de senha também são registradas no log do sistema.
+O Escritório é protegido por relacionamento no banco: Administradores e Analistas não podem ser salvos sem um Escritório, e Consultores não podem ser vinculados a um. Empresas clientes pertencem a exatamente um Escritório e não podem ter usuários de acesso associados. A exclusão de Escritórios vinculados a usuários, logs ou Empresas clientes fica bloqueada. Administradores e Analistas não têm acesso ao Django Admin. Consultores recebem acesso administrativo sem permissão para criar ou elevar contas a Consultor/Super Admin. Alterações de usuários e trocas de senha também são registradas no log do sistema.
 
 ## Segurança e configuração
 
@@ -281,4 +291,4 @@ A empresa é protegida por relacionamento no banco: contas não Super Admin não
 
 ## Estado do produto
 
-Neste estágio existem login, logout via POST com proteção CSRF, edição de perfil com foto e senha, cadastro e listagem de empresas, painel autenticado com navegação planejada, modelo de usuários com níveis iniciais e persistência PostgreSQL. As telas de recuperação e redefinição de senha estão preparadas, mas o envio de e-mails ainda não está configurado. O painel segue a identidade visual do protótipo, mas deixa indicadores e obrigações vazios até existirem dados reais. Plano de contas, rotinas contábeis e regras de autorização por módulo ainda serão definidos e implementados em etapas futuras.
+Neste estágio existem login, logout via POST com proteção CSRF, edição de perfil com foto e senha, cadastro e gestão de Escritórios e Empresas clientes, painel autenticado com navegação planejada, modelo de usuários com níveis iniciais e persistência PostgreSQL. As Empresas clientes são vinculadas ao Escritório e não recebem contas de acesso. As telas de recuperação e redefinição de senha estão preparadas, mas o envio de e-mails ainda não está configurado. O painel segue a identidade visual do protótipo, mas deixa indicadores e obrigações vazios até existirem dados reais. Plano de contas, rotinas contábeis e regras de autorização por módulo ainda serão definidos e implementados em etapas futuras.

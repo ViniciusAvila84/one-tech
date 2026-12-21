@@ -23,7 +23,7 @@
         <div>
           <span class="eyebrow">CADASTROS</span>
           <h1>{% if is_editing %}Editar empresa{% else %}Cadastrar empresa{% endif %}</h1>
-          <p class="page-lead">{% if is_editing %}Atualize os dados da empresa. Somente o nome cadastrado é obrigatório.{% else %}Informe os dados disponíveis. Somente o nome cadastrado é obrigatório.{% endif %}</p>
+          <p class="page-lead">{% if is_editing %}Atualize os dados da empresa cliente.{% else %}Cadastre uma empresa cliente do escritório. Ela não terá acesso à plataforma.{% endif %}</p>
         </div>
         <a class="button button-quiet" href="{% url 'company_list' %}">Voltar para empresas</a>
       </section>
@@ -40,7 +40,7 @@
               <div class="field{% if field.name == 'name' or field.name == 'logo' or field.name == 'user_log' %} field-full{% endif %}">
                 <div class="field-label-row">
                   {{ field.label_tag }}
-                  {% if field.name == "name" %}<span class="required-indicator">Obrigatório</span>{% endif %}
+                  {% if field.required %}<span class="required-indicator">Obrigatório</span>{% endif %}
                 </div>
                 {{ field }}
                 {% for error in field.errors %}

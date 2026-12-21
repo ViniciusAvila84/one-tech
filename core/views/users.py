@@ -69,22 +69,28 @@ def profile(request):
 
 @login_required
 def user_list(request):
-    if request.user.role not in {User.Role.SUPER_ADMIN, User.Role.ADMIN}:
+    if request.user.role not in {
+        User.Role.SUPER_ADMIN,
+        User.Role.CONSULTANT,
+        User.Role.ADMIN,
+    }:
         return HttpResponseForbidden()
 
-    company_restricted = request.user.role == User.Role.ADMIN
-    if company_restricted and not request.user.company_id:
+    office_restricted = request.user.role == User.Role.ADMIN
+    if office_restricted and not request.user.office_id:
         return HttpResponseForbidden()
 
     filter_form = UserFilterForm(
         request.GET or None,
-        restrict_company=company_restricted,
+        restrict_office=office_restricted,
+        allow_consultants=request.user.role == User.Role.SUPER_ADMIN,
     )
-    users = User.objects.exclude(role=User.Role.SUPER_ADMIN).select_related(
-        "company", "status"
-    )
-    if company_restricted:
-        users = users.filter(company_id=request.user.company_id)
+    users = User.objects.exclude(role=User.Role.SUPER_ADMIN)
+    if request.user.role == User.Role.CONSULTANT:
+        users = users.exclude(role=User.Role.CONSULTANT)
+    users = users.select_related("office", "status")
+    if office_restricted:
+        users = users.filter(office_id=request.user.office_id)
     filters_active = False
 
     if filter_form.is_valid():
@@ -97,8 +103,8 @@ def user_list(request):
                 | Q(email__icontains=filters["query"])
             )
             filters_active = True
-        if filters.get("company"):
-            users = users.filter(company=filters["company"])
+        if filters.get("office"):
+            users = users.filter(office=filters["office"])
             filters_active = True
         if filters["role"]:
             users = users.filter(role=filters["role"])
@@ -118,19 +124,24 @@ def user_list(request):
 
 @login_required
 def user_create(request):
-    if request.user.role not in {User.Role.SUPER_ADMIN, User.Role.ADMIN}:
+    if request.user.role not in {
+        User.Role.SUPER_ADMIN,
+        User.Role.CONSULTANT,
+        User.Role.ADMIN,
+    }:
         return HttpResponseForbidden()
 
-    fixed_company = None
+    fixed_office = None
     if request.user.role == User.Role.ADMIN:
-        fixed_company = request.user.company
-        if fixed_company is None:
+        fixed_office = request.user.office
+        if fixed_office is None:
             return HttpResponseForbidden()
 
     form = UserCreateForm(
         request.POST if request.method == "POST" else None,
         request.FILES if request.method == "POST" else None,
-        fixed_company=fixed_company,
+        fixed_office=fixed_office,
+        can_manage_consultants=request.user.role == User.Role.SUPER_ADMIN,
     )
     if request.method == "POST" and form.is_valid():
         user = form.save()
@@ -138,7 +149,7 @@ def user_create(request):
             request,
             f"Create user + {user.pk}",
             form.cleaned_data["user_log"],
-            company=user.company,
+            office=user.office,
         )
         messages.success(
             request,
@@ -154,24 +165,31 @@ def user_create(request):
 
 @login_required
 def user_update(request, pk):
-    if request.user.role not in {User.Role.SUPER_ADMIN, User.Role.ADMIN}:
+    if request.user.role not in {
+        User.Role.SUPER_ADMIN,
+        User.Role.CONSULTANT,
+        User.Role.ADMIN,
+    }:
         return HttpResponseForbidden()
 
     users = User.objects.exclude(role=User.Role.SUPER_ADMIN)
-    fixed_company = None
+    if request.user.role == User.Role.CONSULTANT:
+        users = users.exclude(role=User.Role.CONSULTANT)
+    fixed_office = None
     if request.user.role == User.Role.ADMIN:
-        fixed_company = request.user.company
-        if fixed_company is None:
+        fixed_office = request.user.office
+        if fixed_office is None:
             return HttpResponseForbidden()
-        users = users.filter(company_id=fixed_company.pk)
+        users = users.filter(office_id=fixed_office.pk)
 
     user = get_object_or_404(users, pk=pk)
     form = UserUpdateForm(
         request.POST if request.method == "POST" else None,
         request.FILES if request.method == "POST" else None,
         instance=user,
-        fixed_company=fixed_company,
+        fixed_office=fixed_office,
         can_promote_analyst=request.user.role == User.Role.SUPER_ADMIN,
+        can_manage_consultants=request.user.role == User.Role.SUPER_ADMIN,
     )
     if request.method == "POST" and form.is_valid():
         previous_photo = user.profile_photo.name
@@ -181,13 +199,13 @@ def user_update(request, pk):
             request,
             f"Edit user + {user.pk}",
             form.cleaned_data["user_log"],
-            company=user.company,
+            office=user.office,
         )
         if password_changed:
             record_system_log(
                 request,
                 f"Reset user password + {user.pk}",
-                company=user.company,
+                office=user.office,
             )
         if previous_photo and previous_photo != user.profile_photo.name:
             user.profile_photo.storage.delete(previous_photo)

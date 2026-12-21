@@ -2,6 +2,7 @@ import csv
 import os
 from datetime import timedelta
 from io import BytesIO, StringIO
+from itertools import product
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
@@ -23,7 +24,7 @@ from django.utils.http import urlsafe_base64_encode
 from PIL import Image
 
 from .middleware import SystemAuditMiddleware
-from .models import Company, Status, SystemLog
+from .models import Company, Office, Status, SystemLog
 from .views.system_logs import system_log_export
 
 
@@ -31,10 +32,13 @@ User = get_user_model()
 
 
 def create_test_user(**kwargs):
-    if kwargs.get("role", User.Role.ANALYST) != User.Role.SUPER_ADMIN:
+    if kwargs.get("role", User.Role.ANALYST) not in {
+        User.Role.SUPER_ADMIN,
+        User.Role.CONSULTANT,
+    }:
         kwargs.setdefault(
-            "company",
-            Company.objects.create(name="Empresa de teste"),
+            "office",
+            Office.objects.create(name="Escritório de teste"),
         )
     return User.objects.create_user(**kwargs)
 
@@ -219,18 +223,122 @@ class AuthenticationTests(TestCase):
         self.assertNotContains(response, "Meu perfil")
         self.assertContains(response, "Configurações")
         self.assertContains(response, reverse("company_list"))
+        self.assertContains(response, reverse("office_list"))
+        self.assertContains(response, "Escritórios")
         self.assertContains(response, "Status geral")
         self.assertContains(response, "Log do sistema")
         self.assertContains(response, "Painel")
         self.assertContains(response, "Módulos por atividade")
         self.assertContains(response, "Nenhuma obrigação cadastrada")
         self.assertNotContains(response, "Vértice Tecnologia")
+        sidebar_nav = (
+            response.content.decode()
+            .split('<nav class="sidebar-nav"', 1)[1]
+            .split("</nav>", 1)[0]
+        )
+        configuration_menu = (
+            sidebar_nav.split("<span>Configurações</span>", 1)[1]
+            .split('<div class="nav-submenu">', 1)[1]
+            .split("</div>", 1)[0]
+        )
+        self.assertIn(f'href="{reverse("user_list")}"', configuration_menu)
+        for removed_item in (
+            "ESCRITÓRIO",
+            "ROTINAS",
+            "ADMINISTRAÇÃO",
+            "Agenda de prazos",
+            "Fluxo DAS",
+            "Segurança e LGPD",
+            "Conectores",
+            "<span>Módulos</span>",
+        ):
+            with self.subTest(removed_item=removed_item):
+                self.assertNotIn(removed_item, sidebar_nav)
         self.assertTrue(
             SystemLog.objects.filter(
                 actor_id=str(user.pk),
                 system_log="Login",
             ).exists()
         )
+
+    def test_sidebar_displays_planned_menus_without_links(self):
+        user = create_test_user(username="menu-user", password="safe-password-2026")
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("home"))
+        self.assertEqual(response.status_code, 200)
+        sidebar_nav = (
+            response.content.decode()
+            .split('<nav class="sidebar-nav"', 1)[1]
+            .split("</nav>", 1)[0]
+        )
+        for title in ("Fiscal", "Contábil", "Pessoal"):
+            with self.subTest(menu=title):
+                group = sidebar_nav.split(f"<span>{title}</span>", 1)[1].split(
+                    "</details>", 1
+                )[0]
+                self.assertNotIn("<a ", group)
+                self.assertIn('<span class="nav-subitem">Em breve</span>', group)
+        for title in ("Fiscal e Contábil", "Folha de pagamento", "Portal do Cliente (Onvio)"):
+            self.assertNotIn(f"<span>{title}</span>", sidebar_nav)
+
+    def test_sidebar_uses_office_departments_for_each_office_role(self):
+        office = Office.objects.create(name="Escritório com perfil")
+        users = [
+            User.objects.create_user(
+                username=f"department-{role}",
+                password="safe-password-2026",
+                role=role,
+                office=office,
+            )
+            for role in (User.Role.ADMIN, User.Role.ANALYST)
+        ]
+        departments = (
+            ("fiscal_enabled", "Fiscal"),
+            ("accounting_enabled", "Contábil"),
+            ("personnel_enabled", "Pessoal"),
+        )
+        for enabled in product((False, True), repeat=3):
+            for (field, _), value in zip(departments, enabled):
+                setattr(office, field, value)
+            office.save()
+            for user in users:
+                with self.subTest(enabled=enabled, role=user.role):
+                    self.client.force_login(user)
+                    sidebar = (
+                        self.client.get(reverse("home")).content.decode()
+                        .split('<nav class="sidebar-nav"', 1)[1]
+                        .split("</nav>", 1)[0]
+                    )
+                    for (_, title), value in zip(departments, enabled):
+                        self.assertEqual(f"<span>{title}</span>" in sidebar, value)
+
+    def test_global_users_see_all_departments(self):
+        office = Office.objects.create(
+            name="Escritório sem departamentos",
+            fiscal_enabled=False,
+            accounting_enabled=False,
+            personnel_enabled=False,
+        )
+        users = (
+            User.objects.create_user(
+                username="global-super-admin",
+                password="safe-password-2026",
+                role=User.Role.SUPER_ADMIN,
+                office=office,
+            ),
+            User.objects.create_user(
+                username="global-consultant",
+                password="safe-password-2026",
+                role=User.Role.CONSULTANT,
+            ),
+        )
+        for user in users:
+            with self.subTest(role=user.role):
+                self.client.force_login(user)
+                response = self.client.get(reverse("home"))
+                for title in ("Fiscal", "Contábil", "Pessoal"):
+                    self.assertContains(response, f"<span>{title}</span>")
 
     def test_invalid_credentials_do_not_authenticate(self):
         create_test_user(username="vinicius", password="12345")
@@ -600,7 +708,7 @@ class ProfileTests(TestCase):
         self.assertTrue(self.user.check_password("initial-safe-password-2026"))
 
 
-class CompanyRegistrationTests(TestCase):
+class OfficeRegistrationTests(TestCase):
     def setUp(self):
         self.user = create_test_user(
             username="company-admin",
@@ -614,7 +722,7 @@ class CompanyRegistrationTests(TestCase):
     def test_company_pages_require_authentication(self):
         self.client.logout()
 
-        for route_name in ("company_list", "company_create"):
+        for route_name in ("office_list", "office_create"):
             with self.subTest(route_name=route_name):
                 response = self.client.get(reverse(route_name))
                 self.assertRedirects(
@@ -623,20 +731,20 @@ class CompanyRegistrationTests(TestCase):
                 )
 
     def test_company_edit_page_requires_authentication(self):
-        company = Company.objects.create(name="Empresa de Teste")
+        office = Office.objects.create(name="Escritório de Teste")
         self.client.logout()
 
         response = self.client.get(
-            reverse("company_update", kwargs={"pk": company.pk})
+            reverse("office_update", kwargs={"pk": office.pk})
         )
 
         self.assertRedirects(
             response,
-            f"{reverse('login')}?next={reverse('company_update', kwargs={'pk': company.pk})}",
+            f"{reverse('login')}?next={reverse('office_update', kwargs={'pk': office.pk})}",
         )
 
     def test_only_registered_name_is_required(self):
-        response = self.client.get(reverse("company_create"))
+        response = self.client.get(reverse("office_create"))
 
         self.assertEqual(response.status_code, 200)
         form = response.context["form"]
@@ -649,35 +757,82 @@ class CompanyRegistrationTests(TestCase):
 
     def test_company_can_be_created_with_only_its_name(self):
         response = self.client.post(
-            reverse("company_create"),
+            reverse("office_create"),
             {
-                "name": "Empresa de Teste",
+                "name": "Escritório de Teste",
                 "user_log": "Cadastro inicial para validar o fluxo.",
             },
             follow=True,
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Empresa de Teste")
-        company = Company.objects.get(name="Empresa de Teste")
-        self.assertEqual(company.postal_code, "")
-        self.assertFalse(company.logo)
-        self.assertEqual(company.status.code, "active")
+        self.assertContains(response, "Escritório de Teste")
+        office = Office.objects.get(name="Escritório de Teste")
+        self.assertEqual(office.postal_code, "")
+        self.assertFalse(office.logo)
+        self.assertEqual(office.status.code, "active")
         log = SystemLog.objects.get(
             actor_id=str(self.user.pk),
-            system_log=f"Create empresa + {company.pk}",
+            system_log=f"Create escritório + {office.pk}",
         )
         self.assertEqual(log.user_log, "Cadastro inicial para validar o fluxo.")
 
+    def test_office_department_profile_can_be_created_and_edited(self):
+        response = self.client.get(reverse("office_create"))
+        for field in ("fiscal_enabled", "accounting_enabled", "personnel_enabled"):
+            self.assertTrue(response.context["form"][field].value())
+
+        response = self.client.post(
+            reverse("office_create"),
+            {
+                "name": "Escritório fiscal e pessoal",
+                "fiscal_enabled": "on",
+                "personnel_enabled": "on",
+            },
+        )
+        self.assertRedirects(response, reverse("office_list"))
+        office = Office.objects.get(name="Escritório fiscal e pessoal")
+        self.assertEqual(
+            (office.fiscal_enabled, office.accounting_enabled, office.personnel_enabled),
+            (True, False, True),
+        )
+
+        response = self.client.get(reverse("office_update", kwargs={"pk": office.pk}))
+        self.assertTrue(response.context["form"]["fiscal_enabled"].value())
+        self.assertFalse(response.context["form"]["accounting_enabled"].value())
+        self.assertTrue(response.context["form"]["personnel_enabled"].value())
+
+        response = self.client.post(
+            reverse("office_update", kwargs={"pk": office.pk}),
+            {
+                "name": office.name,
+                "accounting_enabled": "on",
+                "user_log": "Alteração dos departamentos contratados",
+            },
+        )
+        self.assertRedirects(response, reverse("office_list"))
+        office.refresh_from_db()
+        self.assertEqual(
+            (office.fiscal_enabled, office.accounting_enabled, office.personnel_enabled),
+            (False, True, False),
+        )
+        self.assertTrue(
+            SystemLog.objects.filter(
+                actor_id=str(self.user.pk),
+                system_log=f"Edit escritório + {office.pk}",
+                user_log="Alteração dos departamentos contratados",
+            ).exists()
+        )
+
     def test_company_can_be_edited(self):
-        company = Company.objects.create(
+        office = Office.objects.create(
             name="Nome anterior",
             city="Curitiba",
             state="PR",
         )
 
         response = self.client.post(
-            reverse("company_update", kwargs={"pk": company.pk}),
+            reverse("office_update", kwargs={"pk": office.pk}),
             {
                 "name": "Nome atualizado",
                 "status": Status.objects.get(code="pending").pk,
@@ -697,12 +852,12 @@ class CompanyRegistrationTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "foi atualizada com sucesso")
-        company.refresh_from_db()
-        self.assertEqual(company.name, "Nome atualizado")
-        self.assertEqual(company.city, "Florianópolis")
-        self.assertEqual(company.state, "SC")
-        self.assertEqual(company.status.code, "pending")
+        self.assertContains(response, "foi atualizado com sucesso")
+        office.refresh_from_db()
+        self.assertEqual(office.name, "Nome atualizado")
+        self.assertEqual(office.city, "Florianópolis")
+        self.assertEqual(office.state, "SC")
+        self.assertEqual(office.status.code, "pending")
 
     def test_status_catalog_includes_initial_statuses_with_uuid_ids(self):
         expected_codes = {
@@ -718,28 +873,28 @@ class CompanyRegistrationTests(TestCase):
         self.assertTrue(expected_codes.issubset(actual_codes))
         self.assertEqual(Status._meta.pk.get_internal_type(), "UUIDField")
 
-    def test_company_list_can_filter_and_sort_companies(self):
-        old_company = Company.objects.create(
+    def test_office_list_can_filter_and_sort_offices(self):
+        old_office = Office.objects.create(
             name="Alfa Contábil",
             city="Porto Alegre",
             state="RS",
         )
-        matching_company = Company.objects.create(
+        matching_office = Office.objects.create(
             name="Beta Contábil",
             city="Porto Alegre",
             state="RS",
         )
-        Company.objects.create(
+        Office.objects.create(
             name="Zeta Contábil",
             city="Curitiba",
             state="PR",
         )
-        Company.objects.filter(pk=old_company.pk).update(
+        Office.objects.filter(pk=old_office.pk).update(
             created_at=timezone.now() - timedelta(days=5)
         )
 
         response = self.client.get(
-            reverse("company_list"),
+            reverse("office_list"),
             {
                 "name": "contábil",
                 "city": "Porto Alegre",
@@ -751,13 +906,13 @@ class CompanyRegistrationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            list(response.context["companies"].values_list("name", flat=True)),
-            [matching_company.name],
+            list(response.context["offices"].values_list("name", flat=True)),
+            [matching_office.name],
         )
 
-        ordered_response = self.client.get(reverse("company_list"))
+        ordered_response = self.client.get(reverse("office_list"))
         self.assertEqual(
-            list(ordered_response.context["companies"].values_list("name", flat=True)),
+            list(ordered_response.context["offices"].values_list("name", flat=True)),
             [
                 "Alfa Contábil",
                 "Beta Contábil",
@@ -765,7 +920,7 @@ class CompanyRegistrationTests(TestCase):
             ],
         )
 
-    def test_company_logo_is_saved(self):
+    def test_office_logo_is_saved(self):
         image_buffer = BytesIO()
         Image.new("RGB", (32, 32), color="blue").save(image_buffer, format="PNG")
         logo = SimpleUploadedFile(
@@ -777,19 +932,125 @@ class CompanyRegistrationTests(TestCase):
         with TemporaryDirectory() as media_root:
             with self.settings(MEDIA_ROOT=media_root):
                 response = self.client.post(
-                    reverse("company_create"),
-                    {"name": "Empresa com Logo", "logo": logo},
+                    reverse("office_create"),
+                    {"name": "Escritório com Logo", "logo": logo},
                     follow=True,
                 )
 
                 self.assertEqual(response.status_code, 200)
-                company = Company.objects.get(name="Empresa com Logo")
-                self.assertTrue(os.path.isfile(company.logo.path))
+                office = Office.objects.get(name="Escritório com Logo")
+                self.assertTrue(os.path.isfile(office.logo.path))
                 self.assertTrue(
-                    company.logo.name.startswith(
-                        f"companies/{company.pk}/logos/"
+                    office.logo.name.startswith(
+                        f"offices/{office.pk}/logos/"
                     )
                 )
+
+
+class ClientCompanyManagementTests(TestCase):
+    def setUp(self):
+        self.office = Office.objects.create(name="Escritório principal")
+        self.other_office = Office.objects.create(name="Outro escritório")
+        self.admin = create_test_user(
+            username="client-company-admin",
+            password="safe-password-2026",
+            role=User.Role.ADMIN,
+            office=self.office,
+        )
+        self.client.force_login(self.admin)
+
+    def test_office_admin_only_sees_and_manages_its_client_companies(self):
+        own_company = Company.objects.create(
+            office=self.office,
+            name="Cliente do escritório",
+        )
+        other_company = Company.objects.create(
+            office=self.other_office,
+            name="Cliente de outro escritório",
+        )
+
+        response = self.client.get(reverse("company_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, own_company.name)
+        self.assertNotContains(response, other_company.name)
+        self.assertNotContains(response, 'name="office"')
+        self.assertEqual(
+            self.client.get(
+                reverse("company_update", kwargs={"pk": other_company.pk})
+            ).status_code,
+            404,
+        )
+
+    def test_office_admin_creates_client_company_with_fixed_office(self):
+        form_response = self.client.get(reverse("company_create"))
+        self.assertEqual(form_response.status_code, 200)
+        office_field = form_response.context["form"].fields["office"]
+        self.assertTrue(office_field.disabled)
+        self.assertEqual(office_field.initial, self.office)
+
+        response = self.client.post(
+            reverse("company_create"),
+            {
+                "office": str(self.other_office.pk),
+                "name": "Nova empresa cliente",
+                "user_log": "Novo cliente do escritório.",
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("company_list"),
+            fetch_redirect_response=False,
+        )
+        company = Company.objects.get(name="Nova empresa cliente")
+        self.assertEqual(company.office, self.office)
+        self.assertFalse(hasattr(company, "users"))
+        self.assertTrue(
+            SystemLog.objects.filter(
+                system_log=f"Create empresa cliente + {company.pk}",
+                office=self.office,
+            ).exists()
+        )
+
+    def test_global_admin_can_assign_client_company_to_an_office(self):
+        super_admin = create_test_user(
+            username="client-company-superadmin",
+            password="safe-password-2026",
+            role=User.Role.SUPER_ADMIN,
+            is_staff=True,
+            is_superuser=True,
+        )
+        self.client.force_login(super_admin)
+
+        response = self.client.post(
+            reverse("company_create"),
+            {
+                "office": str(self.other_office.pk),
+                "name": "Cliente cadastrado globalmente",
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("company_list"),
+            fetch_redirect_response=False,
+        )
+        company = Company.objects.get(name="Cliente cadastrado globalmente")
+        self.assertEqual(company.office, self.other_office)
+
+    def test_analyst_cannot_access_client_company_pages(self):
+        analyst = create_test_user(
+            username="client-company-analyst",
+            password="safe-password-2026",
+            role=User.Role.ANALYST,
+            office=self.office,
+        )
+        self.client.force_login(analyst)
+
+        for route_name in ("company_list", "company_create"):
+            with self.subTest(route_name=route_name):
+                self.assertEqual(self.client.get(reverse(route_name)).status_code, 403)
 
 
 class PrivateFileAccessTests(TestCase):
@@ -800,25 +1061,25 @@ class PrivateFileAccessTests(TestCase):
         response._resource_closers.clear()
 
     def setUp(self):
-        self.company = Company.objects.create(name="Empresa dos arquivos")
-        self.other_company = Company.objects.create(name="Outra empresa")
+        self.office = Office.objects.create(name="Escritório dos arquivos")
+        self.other_office = Office.objects.create(name="Outro escritório")
         self.company_user = create_test_user(
             username="company-photo-user",
             password="safe-password-2026",
             role=User.Role.ANALYST,
-            company=self.company,
+            office=self.office,
         )
         self.same_company_user = create_test_user(
             username="same-company-user",
             password="safe-password-2026",
             role=User.Role.ADMIN,
-            company=self.company,
+            office=self.office,
         )
         self.other_company_user = create_test_user(
             username="other-company-user",
             password="safe-password-2026",
             role=User.Role.ANALYST,
-            company=self.other_company,
+            office=self.other_office,
         )
         self.super_admin = create_test_user(
             username="media-super-admin",
@@ -850,7 +1111,7 @@ class PrivateFileAccessTests(TestCase):
                 )
                 self.assertTrue(
                     self.company_user.profile_photo.name.startswith(
-                        f"companies/{self.company.pk}/users/"
+                        f"offices/{self.office.pk}/users/"
                         f"{self.company_user.pk}/profile/"
                     )
                 )
@@ -890,10 +1151,10 @@ class PrivateFileAccessTests(TestCase):
                 )
                 self.assertEqual(response.status_code, 404)
 
-    def test_company_logos_are_company_scoped(self):
+    def test_office_logos_are_office_scoped(self):
         with TemporaryDirectory() as media_root:
             with self.settings(MEDIA_ROOT=media_root):
-                self.company.logo.save(
+                self.office.logo.save(
                     "logo.png",
                     self._uploaded_png("logo.png"),
                     save=True,
@@ -901,13 +1162,39 @@ class PrivateFileAccessTests(TestCase):
 
                 self.client.force_login(self.other_company_user)
                 response = self.client.get(
-                    reverse("company_logo", kwargs={"pk": self.company.pk})
+                    reverse("office_logo", kwargs={"pk": self.office.pk})
                 )
                 self.assertEqual(response.status_code, 404)
 
                 self.client.force_login(self.company_user)
                 response = self.client.get(
-                    reverse("company_logo", kwargs={"pk": self.company.pk})
+                    reverse("office_logo", kwargs={"pk": self.office.pk})
+                )
+                self.assertEqual(response.status_code, 200)
+                self._close_file_response(response)
+
+    def test_client_company_logos_are_scoped_to_their_office(self):
+        with TemporaryDirectory() as media_root:
+            with self.settings(MEDIA_ROOT=media_root):
+                company = Company.objects.create(
+                    office=self.office,
+                    name="Cliente com logo",
+                )
+                company.logo.save(
+                    "logo.png",
+                    self._uploaded_png("logo.png"),
+                    save=True,
+                )
+
+                self.client.force_login(self.other_company_user)
+                response = self.client.get(
+                    reverse("company_logo", kwargs={"pk": company.pk})
+                )
+                self.assertEqual(response.status_code, 404)
+
+                self.client.force_login(self.company_user)
+                response = self.client.get(
+                    reverse("company_logo", kwargs={"pk": company.pk})
                 )
                 self.assertEqual(response.status_code, 200)
                 self._close_file_response(response)
@@ -943,7 +1230,7 @@ class StatusManagementTests(TestCase):
                 response = self.client.get(reverse(route_name, kwargs=kwargs))
                 self.assertEqual(response.status_code, 403)
 
-    def test_company_admin_cannot_access_settings_routes(self):
+    def test_company_admin_can_manage_clients_but_not_global_settings(self):
         company_admin = create_test_user(
             username="company-settings-admin",
             password="safe-password-2026",
@@ -951,12 +1238,19 @@ class StatusManagementTests(TestCase):
         )
         self.client.force_login(company_admin)
         status = Status.objects.get(code="pending")
+        other_office = Office.objects.create(name="Outro escritório")
+        foreign_company = Company.objects.create(
+            office=other_office,
+            name="Empresa protegida",
+        )
+        self.assertEqual(self.client.get(reverse("company_list")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("company_create")).status_code, 200)
+
         routes = (
-            ("company_list", {}),
-            ("company_create", {}),
+            ("office_list", {}),
             (
                 "company_update",
-                {"pk": Company.objects.create(name="Empresa protegida").pk},
+                {"pk": foreign_company.pk},
             ),
             ("status_list", {}),
             ("status_create", {}),
@@ -966,7 +1260,7 @@ class StatusManagementTests(TestCase):
         for route_name, kwargs in routes:
             with self.subTest(route_name=route_name):
                 response = self.client.get(reverse(route_name, kwargs=kwargs))
-                self.assertEqual(response.status_code, 403)
+                self.assertIn(response.status_code, {403, 404})
 
     def test_status_list_shows_catalog_and_create_action_without_delete_action(self):
         response = self.client.get(reverse("status_list"))
@@ -1091,23 +1385,23 @@ class SystemLogTests(TestCase):
         self.assertEqual(unfiltered_response.context["logs"].paginator.count, 3)
 
     def test_company_admin_sees_only_logs_for_own_company(self):
-        company = Company.objects.create(name="Empresa com acesso")
-        other_company = Company.objects.create(name="Empresa sem acesso")
+        office = Office.objects.create(name="Escritório com acesso")
+        other_office = Office.objects.create(name="Escritório sem acesso")
         company_admin = create_test_user(
             username="company-audit-admin",
-            company=company,
+            office=office,
             role=User.Role.ADMIN,
         )
         SystemLog.objects.create(
             actor_id=str(self.admin.pk),
             actor_name="Super Admin",
-            company=company,
+            office=office,
             system_log="Admin criou a empresa",
         )
         SystemLog.objects.create(
             actor_id=str(company_admin.pk),
             actor_name="company-audit-admin",
-            company=company,
+            office=office,
             system_log="Ação da própria empresa",
         )
         SystemLog.objects.create(
@@ -1118,7 +1412,7 @@ class SystemLogTests(TestCase):
         SystemLog.objects.create(
             actor_id=str(self.admin.pk),
             actor_name="Super Admin",
-            company=other_company,
+            office=other_office,
             system_log="Ação de outra empresa",
         )
 
@@ -1132,7 +1426,7 @@ class SystemLogTests(TestCase):
         self.assertEqual(response.status_code, 200)
         visible_logs = list(response.context["logs"].object_list)
         self.assertEqual(len(visible_logs), 3)
-        self.assertTrue(all(log.company_id == company.pk for log in visible_logs))
+        self.assertTrue(all(log.office_id == office.pk for log in visible_logs))
         self.assertContains(response, "Ação da própria empresa")
         self.assertContains(response, "Admin criou a empresa")
         self.assertContains(response, "Login")
@@ -1141,24 +1435,24 @@ class SystemLogTests(TestCase):
         self.assertContains(response, reverse("system_log_export"))
 
     def test_company_admin_csv_export_is_scoped_and_formula_safe(self):
-        company = Company.objects.create(name="Empresa CSV")
-        other_company = Company.objects.create(name="Outra empresa CSV")
+        office = Office.objects.create(name="Escritório CSV")
+        other_office = Office.objects.create(name="Outro escritório CSV")
         company_admin = create_test_user(
             username="company-csv-admin",
-            company=company,
+            office=office,
             role=User.Role.ADMIN,
         )
         SystemLog.objects.create(
             actor_id=str(company_admin.pk),
             actor_name="Operador CSV",
-            company=company,
+            office=office,
             system_log="=SOMA(1;1)",
             user_log="Ação da empresa",
         )
         SystemLog.objects.create(
             actor_id="System",
             actor_name="Sistema",
-            company=other_company,
+            office=other_office,
             system_log="Não exportar",
         )
         request = RequestFactory().get(reverse("system_log_export"))
@@ -1172,7 +1466,7 @@ class SystemLogTests(TestCase):
         self.assertIn("text/csv", response["Content-Type"])
         self.assertEqual(
             rows[1][1:5],
-            ["Operador CSV", "Empresa CSV", "'=SOMA(1;1)", "Ação da empresa"],
+            ["Operador CSV", "Escritório CSV", "'=SOMA(1;1)", "Ação da empresa"],
         )
         self.assertEqual(len(rows), 2)
 
@@ -1242,16 +1536,16 @@ class SystemAuditMiddlewareTests(TestCase):
         )
         self.assertEqual(log.actor_id, str(user.pk))
         self.assertEqual(log.actor_name, user.get_username())
-        self.assertEqual(log.company_id, user.company_id)
+        self.assertEqual(log.office_id, user.office_id)
 
 
 class UserManagementTests(TestCase):
     def setUp(self):
-        self.company = Company.objects.create(name="Empresa principal")
+        self.office = Office.objects.create(name="Escritório principal")
         self.admin = create_test_user(
             username="user-manager",
             password="safe-password-2026",
-            company=self.company,
+            office=self.office,
             role=User.Role.ADMIN,
             is_staff=True,
         )
@@ -1272,12 +1566,12 @@ class UserManagementTests(TestCase):
             username="cli-admin",
             role="admin",
             password="Initial-Account-Passphrase-2026!",
-            company_id=str(self.company.pk),
+            office_id=str(self.office.pk),
             stdout=StringIO(),
         )
         user = User.objects.get(username="cli-admin")
 
-        self.assertEqual(user.company, self.company)
+        self.assertEqual(user.office, self.office)
         self.assertTrue(user.must_change_password)
 
     def test_user_form_requires_company_and_limits_roles(self):
@@ -1285,7 +1579,7 @@ class UserManagementTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         form = response.context["form"]
-        self.assertTrue(form.fields["company"].required)
+        self.assertTrue(form.fields["office"].required)
         self.assertEqual(
             [
                 value
@@ -1297,7 +1591,7 @@ class UserManagementTests(TestCase):
         self.assertNotContains(response, "Super Admin")
 
     def test_create_user_requires_first_login_password_change_and_logs_reason(self):
-        other_company = Company.objects.create(name="Empresa não autorizada")
+        other_office = Office.objects.create(name="Escritório não autorizado")
         response = self.client.post(
             reverse("user_create"),
             {
@@ -1305,7 +1599,7 @@ class UserManagementTests(TestCase):
                 "first_name": "Ana",
                 "last_name": "Silva",
                 "email": "ana@example.com",
-                "company": str(other_company.pk),
+                "office": str(other_office.pk),
                 "role": User.Role.ANALYST,
                 "status": str(Status.objects.get(code="active").pk),
                 "password1": "Initial-Account-Passphrase-2026!",
@@ -1318,7 +1612,7 @@ class UserManagementTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "ana.analista")
         user = User.objects.get(username="ana.analista")
-        self.assertEqual(user.company, self.company)
+        self.assertEqual(user.office, self.office)
         self.assertEqual(user.role, User.Role.ANALYST)
         self.assertFalse(user.is_staff)
         self.assertTrue(user.must_change_password)
@@ -1334,7 +1628,7 @@ class UserManagementTests(TestCase):
         user = create_test_user(
             username="first-login-user",
             password="Temporary-Password-2026!",
-            company=self.company,
+            office=self.office,
             role=User.Role.ANALYST,
             must_change_password=True,
         )
@@ -1389,10 +1683,10 @@ class UserManagementTests(TestCase):
         user = create_test_user(
             username="existing-analyst",
             password="Previous-Password-2026!",
-            company=self.company,
+            office=self.office,
             role=User.Role.ANALYST,
         )
-        new_company = Company.objects.create(name="Nova empresa")
+        new_office = Office.objects.create(name="Novo escritório")
         response = self.client.post(
             reverse("user_update", kwargs={"pk": user.pk}),
             {
@@ -1400,7 +1694,7 @@ class UserManagementTests(TestCase):
                 "first_name": "Analista",
                 "last_name": "Teste",
                 "email": "analista@example.com",
-                "company": str(new_company.pk),
+                "office": str(new_office.pk),
                 "role": User.Role.ADMIN,
                 "status": str(Status.objects.get(code="active").pk),
                 "password1": "Changed-Temporary-Password-2026!",
@@ -1412,7 +1706,7 @@ class UserManagementTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         user.refresh_from_db()
-        self.assertEqual(user.company, self.company)
+        self.assertEqual(user.office, self.office)
         self.assertEqual(user.role, User.Role.ANALYST)
         self.assertFalse(user.is_staff)
         self.assertFalse(user.must_change_password)
@@ -1423,7 +1717,7 @@ class UserManagementTests(TestCase):
         user = create_test_user(
             username="promotable-analyst",
             password="safe-password-2026",
-            company=self.company,
+            office=self.office,
             role=User.Role.ANALYST,
         )
         super_admin = create_test_user(
@@ -1442,7 +1736,7 @@ class UserManagementTests(TestCase):
                 "first_name": user.first_name,
                 "last_name": user.last_name,
                 "email": user.email,
-                "company": str(self.company.pk),
+                "office": str(self.office.pk),
                 "role": User.Role.ADMIN,
                 "status": str(user.status_id),
             },
@@ -1456,28 +1750,62 @@ class UserManagementTests(TestCase):
         user.refresh_from_db()
         self.assertEqual(user.role, User.Role.ADMIN)
 
+    def test_super_admin_assigns_new_users_to_a_selected_office(self):
+        office = Office.objects.create(name="Escritório selecionado")
+        super_admin = create_test_user(
+            username="office-assignment-superadmin",
+            password="safe-password-2026",
+            role=User.Role.SUPER_ADMIN,
+            is_staff=True,
+            is_superuser=True,
+        )
+        self.client.force_login(super_admin)
+
+        response = self.client.post(
+            reverse("user_create"),
+            {
+                "username": "office-assigned-user",
+                "first_name": "Usuário",
+                "last_name": "Escritório",
+                "email": "office-user@example.com",
+                "office": str(office.pk),
+                "role": User.Role.ANALYST,
+                "status": str(Status.objects.get(code="active").pk),
+                "password1": "Initial-Account-Passphrase-2026!",
+                "password2": "Initial-Account-Passphrase-2026!",
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("user_list"),
+            fetch_redirect_response=False,
+        )
+        user = User.objects.get(username="office-assigned-user")
+        self.assertEqual(user.office, office)
+
     def test_company_admin_only_lists_and_edits_own_company_users(self):
         own_user = create_test_user(
             username="own-company-user",
             password="safe-password-2026",
-            company=self.company,
+            office=self.office,
         )
-        other_company = Company.objects.create(name="Outra empresa")
+        other_office = Office.objects.create(name="Outro escritório")
         other_user = create_test_user(
             username="other-company-user",
             password="safe-password-2026",
-            company=other_company,
+            office=other_office,
         )
 
         response = self.client.get(
             reverse("user_list"),
-            {"company": str(other_company.pk)},
+            {"office": str(other_office.pk)},
         )
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, own_user.username)
         self.assertNotContains(response, other_user.username)
-        self.assertNotContains(response, 'name="company"')
+        self.assertNotContains(response, 'name="office"')
 
         response = self.client.get(
             reverse("user_update", kwargs={"pk": other_user.pk}),
@@ -1490,18 +1818,31 @@ class UserManagementTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertFalse(self.admin.is_staff)
 
-    def test_company_admin_does_not_see_settings_in_navigation(self):
+    def test_company_admin_sees_users_under_settings_in_navigation(self):
         response = self.client.get(reverse("home"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, "Configurações")
-        self.assertNotContains(response, 'href="/empresas/"')
+        self.assertContains(response, "Configurações")
+        self.assertContains(response, 'href="/empresas/"')
+        self.assertNotContains(response, 'href="/escritorios/"')
+        sidebar_nav = (
+            response.content.decode()
+            .split('<nav class="sidebar-nav"', 1)[1]
+            .split("</nav>", 1)[0]
+        )
+        configuration_menu = (
+            sidebar_nav.split("<span>Configurações</span>", 1)[1]
+            .split('<div class="nav-submenu">', 1)[1]
+            .split("</div>", 1)[0]
+        )
+        self.assertIn(f'href="{reverse("user_list")}"', configuration_menu)
+        self.assertIn("Log do sistema", configuration_menu)
 
     def test_analyst_cannot_manage_users(self):
         analyst = create_test_user(
             username="restricted-analyst",
             password="safe-password-2026",
-            company=self.company,
+            office=self.office,
         )
         self.client.force_login(analyst)
 
@@ -1509,3 +1850,112 @@ class UserManagementTests(TestCase):
             with self.subTest(route_name=route_name):
                 response = self.client.get(reverse(route_name))
                 self.assertEqual(response.status_code, 403)
+
+    def test_super_admin_can_create_unaffiliated_consultant(self):
+        super_admin = create_test_user(
+            username="consultant-creator",
+            password="safe-password-2026",
+            role=User.Role.SUPER_ADMIN,
+            is_staff=True,
+            is_superuser=True,
+        )
+        self.client.force_login(super_admin)
+
+        response = self.client.post(
+            reverse("user_create"),
+            {
+                "username": "conecta-consultant",
+                "first_name": "Equipe",
+                "last_name": "Conecta",
+                "email": "consultant@example.com",
+                "office": "",
+                "role": User.Role.CONSULTANT,
+                "status": str(Status.objects.get(code="active").pk),
+                "password1": "Initial-Account-Passphrase-2026!",
+                "password2": "Initial-Account-Passphrase-2026!",
+                "user_log": "Suporte às empresas clientes.",
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("user_list"),
+            fetch_redirect_response=False,
+        )
+        consultant = User.objects.get(username="conecta-consultant")
+        self.assertEqual(consultant.role, User.Role.CONSULTANT)
+        self.assertIsNone(consultant.office_id)
+        self.assertTrue(consultant.is_staff)
+        self.assertFalse(consultant.is_superuser)
+        self.assertTrue(consultant.must_change_password)
+
+    def test_consultant_has_global_access_but_cannot_grant_privileged_roles(self):
+        consultant = create_test_user(
+            username="support-consultant",
+            password="safe-password-2026",
+            role=User.Role.CONSULTANT,
+        )
+        target = create_test_user(
+            username="managed-analyst",
+            password="safe-password-2026",
+            office=self.office,
+            role=User.Role.ANALYST,
+        )
+        self.client.force_login(consultant)
+
+        for route_name in ("company_list", "status_list", "system_log_list"):
+            with self.subTest(route_name=route_name):
+                self.assertEqual(
+                    self.client.get(reverse(route_name)).status_code,
+                    200,
+                )
+
+        self.assertEqual(self.client.get("/admin/").status_code, 200)
+        self.assertEqual(
+            self.client.get(reverse("admin:core_status_changelist")).status_code,
+            200,
+        )
+        admin_user_form = self.client.get(
+            reverse("admin:core_user_change", args=[target.pk])
+        )
+        self.assertEqual(admin_user_form.status_code, 200)
+        admin_role_choices = [
+            value
+            for value, label in admin_user_form.context[
+                "adminform"
+            ].form.fields["role"].choices
+            if value
+        ]
+        self.assertEqual(
+            admin_role_choices,
+            [User.Role.ADMIN, User.Role.ANALYST],
+        )
+
+        create_response = self.client.get(reverse("user_create"))
+        self.assertEqual(create_response.status_code, 200)
+        role_choices = [
+            value
+            for value, label in create_response.context["form"].fields[
+                "role"
+            ].choices
+            if value
+        ]
+        self.assertEqual(role_choices, [User.Role.ADMIN, User.Role.ANALYST])
+
+        update_response = self.client.post(
+            reverse("user_update", kwargs={"pk": target.pk}),
+            {
+                "username": target.username,
+                "first_name": target.first_name,
+                "last_name": target.last_name,
+                "email": target.email,
+                "office": str(self.office.pk),
+                "role": User.Role.CONSULTANT,
+                "status": str(target.status_id),
+            },
+        )
+
+        self.assertEqual(update_response.status_code, 200)
+        self.assertIn("role", update_response.context["form"].errors)
+        target.refresh_from_db()
+        self.assertEqual(target.role, User.Role.ANALYST)

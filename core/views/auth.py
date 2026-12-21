@@ -70,6 +70,6 @@ class AuditedPasswordResetConfirmView(auth_views.PasswordResetConfirmView):
             self.request,
             f"Reset password + {self.user.pk}",
             actor_id="System",
-            company=self.user.company,
+            office=self.user.office,
         )
         return response

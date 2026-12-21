@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.password_validation import validate_password
 
-from ..models import Company, User
+from ..models import Office, User
 
 
 class ProfileForm(forms.ModelForm):
@@ -95,16 +95,17 @@ class UserPasswordChangeForm(PasswordChangeForm):
 
 class UserManagementFormMixin:
     def __init__(self, *args, **kwargs):
-        fixed_company = kwargs.pop("fixed_company", None)
+        fixed_office = kwargs.pop("fixed_office", None)
         can_promote_analyst = kwargs.pop("can_promote_analyst", False)
+        can_manage_consultants = kwargs.pop("can_manage_consultants", False)
         super().__init__(*args, **kwargs)
-        self.fields["company"].required = True
-        if fixed_company:
-            self.fields["company"].queryset = Company.objects.filter(
-                pk=fixed_company.pk
+        self.fields["office"].required = not can_manage_consultants
+        if fixed_office:
+            self.fields["office"].queryset = Office.objects.filter(
+                pk=fixed_office.pk
             )
-            self.fields["company"].initial = fixed_company
-            self.fields["company"].disabled = True
+            self.fields["office"].initial = fixed_office
+            self.fields["office"].disabled = True
         role_choices = [(User.Role.ANALYST, User.Role.ANALYST.label)]
         if (
             self.instance._state.adding
@@ -112,6 +113,10 @@ class UserManagementFormMixin:
             or self.instance.role == User.Role.ADMIN
         ):
             role_choices.insert(0, (User.Role.ADMIN, User.Role.ADMIN.label))
+        if can_manage_consultants:
+            role_choices.append(
+                (User.Role.CONSULTANT, User.Role.CONSULTANT.label)
+            )
         self.fields["role"].choices = role_choices
         self.fields["role"].initial = self.instance.role or User.Role.ANALYST
         self.fields["profile_photo"].help_text = (
@@ -133,8 +138,21 @@ class UserManagementFormMixin:
             self.add_error("password1", error)
 
     def _apply_access_defaults(self, user):
-        user.is_staff = False
+        user.is_staff = user.role == User.Role.CONSULTANT
         user.is_superuser = False
+
+    def clean(self):
+        cleaned_data = super().clean()
+        role = cleaned_data.get("role")
+        office = cleaned_data.get("office")
+        if role == User.Role.CONSULTANT and office:
+            self.add_error(
+                "office",
+                "Consultores não podem ser vinculados a um escritório.",
+            )
+        elif role not in {User.Role.SUPER_ADMIN, User.Role.CONSULTANT} and not office:
+            self.add_error("office", "Vincule o usuário a um escritório.")
+        return cleaned_data
 
 
 class UserCreateForm(UserManagementFormMixin, forms.ModelForm):
@@ -169,7 +187,7 @@ class UserCreateForm(UserManagementFormMixin, forms.ModelForm):
             "first_name",
             "last_name",
             "email",
-            "company",
+            "office",
             "role",
             "status",
             "profile_photo",
@@ -179,7 +197,7 @@ class UserCreateForm(UserManagementFormMixin, forms.ModelForm):
             "first_name": "Nome",
             "last_name": "Sobrenome",
             "email": "E-mail",
-            "company": "Empresa",
+            "office": "Escritório",
             "role": "Nível de acesso",
             "status": "Status",
             "profile_photo": "Foto de perfil",
@@ -277,10 +295,10 @@ class UserFilterForm(forms.Form):
         label="Usuário ou nome",
         widget=forms.TextInput(attrs={"placeholder": "Buscar usuário"}),
     )
-    company = forms.ModelChoiceField(
+    office = forms.ModelChoiceField(
         required=False,
-        label="Empresa",
-        queryset=Company.objects.order_by("name"),
+        label="Escritório",
+        queryset=Office.objects.order_by("name"),
     )
     role = forms.ChoiceField(
         required=False,
@@ -292,9 +310,19 @@ class UserFilterForm(forms.Form):
         ),
     )
 
-    def __init__(self, *args, restrict_company=False, **kwargs):
+    def __init__(
+        self,
+        *args,
+        restrict_office=False,
+        allow_consultants=False,
+        **kwargs,
+    ):
         super().__init__(*args, **kwargs)
-        if restrict_company:
-            self.fields.pop("company")
+        if restrict_office:
+            self.fields.pop("office")
+        if allow_consultants:
+            self.fields["role"].choices += (
+                (User.Role.CONSULTANT, User.Role.CONSULTANT.label),
+            )
         for field in self.fields.values():
             field.widget.attrs["class"] = "form-control"
