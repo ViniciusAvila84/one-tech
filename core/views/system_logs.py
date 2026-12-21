@@ -22,11 +22,11 @@ class _CsvEcho:
 
 
 def _logs_for_user(user):
-    logs = SystemLog.objects.select_related("company")
-    if user.role == User.Role.SUPER_ADMIN:
+    logs = SystemLog.objects.select_related("office")
+    if user.role in {User.Role.SUPER_ADMIN, User.Role.CONSULTANT}:
         return logs
-    if user.role == User.Role.ADMIN and user.company_id:
-        return logs.filter(company_id=user.company_id)
+    if user.role == User.Role.ADMIN and user.office_id:
+        return logs.filter(office_id=user.office_id)
     return None
 
 
@@ -112,7 +112,7 @@ def system_log_export(request):
             [
                 "ID do log",
                 "Usuário",
-                "Empresa",
+                "Escritório",
                 "Log do sistema",
                 "Log do usuário",
                 "Data e hora",
@@ -122,7 +122,7 @@ def system_log_export(request):
             values = [
                 log.id,
                 log.actor_name or "Usuário não identificado",
-                log.company.name if log.company_id else "Plataforma",
+                log.office.name if log.office_id else "Plataforma",
                 log.system_log,
                 log.user_log,
                 timezone.localtime(log.created_at).strftime("%Y-%m-%d %H:%M:%S"),

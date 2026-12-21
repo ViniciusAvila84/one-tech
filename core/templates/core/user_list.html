@@ -18,7 +18,7 @@
         <div>
           <span class="eyebrow">ADMINISTRAÇÃO</span>
           <h1>Usuários</h1>
-          <p class="page-lead">Cadastre a equipe e vincule cada conta a uma empresa.</p>
+          <p class="page-lead">Cadastre a equipe e vincule cada conta a um escritório.</p>
         </div>
         <a class="button button-primary" href="{% url 'user_create' %}">Cadastrar usuário</a>
       </section>
@@ -62,7 +62,7 @@
                 <a class="button button-quiet user-edit-button" href="{% url 'user_update' managed_user.pk %}">Editar</a>
               </div>
               <div class="user-card-details">
-                <span><strong>Empresa</strong>{{ managed_user.company.name }}</span>
+                <span><strong>Escritório</strong>{% if managed_user.office_id %}{{ managed_user.office.name }}{% else %}Sem escritório{% endif %}</span>
                 <span><strong>Nível</strong>{{ managed_user.get_role_display }}</span>
                 <span><strong>Status</strong>{{ managed_user.status.name }}</span>
                 {% if managed_user.must_change_password %}
@@ -89,7 +89,7 @@
       {% else %}
         <section class="panel company-empty-state">
           <strong>{% if filters_active %}Nenhum usuário encontrado{% else %}Nenhum usuário cadastrado{% endif %}</strong>
-          <p>{% if filters_active %}Altere ou limpe os filtros para consultar outros usuários.{% else %}Cadastre o primeiro usuário da equipe e vincule-o a uma empresa.{% endif %}</p>
+          <p>{% if filters_active %}Altere ou limpe os filtros para consultar outros usuários.{% else %}Cadastre o primeiro usuário da equipe e vincule-o a um escritório.{% endif %}</p>
           {% if filters_active %}
             <a class="button button-quiet" href="{% url 'user_list' %}">Limpar filtros</a>
           {% else %}

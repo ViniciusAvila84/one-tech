@@ -8,7 +8,7 @@ def record_system_log(
     message,
     user_message="",
     actor_id=None,
-    company=None,
+    office=None,
 ):
     user = getattr(request, "user", None)
     authenticated_user = (
@@ -33,16 +33,16 @@ def record_system_log(
     else:
         actor_name = str(actor_id)
 
-    if company is not None:
-        company_id = getattr(company, "pk", company)
+    if office is not None:
+        office_id = getattr(office, "pk", office)
     elif actor_user is not None:
-        company_id = actor_user.company_id
+        office_id = actor_user.office_id
     else:
-        company_id = getattr(user, "company_id", None)
+        office_id = getattr(user, "office_id", None)
     SystemLog.objects.create(
         actor_id=actor_id,
         actor_name=actor_name,
-        company_id=company_id,
+        office_id=office_id,
         system_log=message,
         user_log=user_message,
     )

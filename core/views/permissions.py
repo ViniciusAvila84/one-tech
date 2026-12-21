@@ -1,5 +1,5 @@
 from ..models import User
 
 
-def _is_super_admin(user):
-    return user.role == User.Role.SUPER_ADMIN
+def _has_global_access(user):
+    return user.role in {User.Role.SUPER_ADMIN, User.Role.CONSULTANT}

@@ -6,14 +6,14 @@ class SystemLog(models.Model):
     id = models.BigAutoField(primary_key=True)
     actor_id = models.CharField("ID do usuário", max_length=64)
     actor_name = models.CharField("usuário", max_length=255, default="")
-    company = models.ForeignKey(
-        "Company",
+    office = models.ForeignKey(
+        "Office",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         db_index=False,
         related_name="system_logs",
-        verbose_name="empresa",
+        verbose_name="escritório",
     )
     system_log = models.TextField("Log do sistema")
     user_log = models.TextField("Log do usuário", blank=True)
@@ -27,8 +27,8 @@ class SystemLog(models.Model):
         ordering = ("-id",)
         indexes = [
             models.Index(
-                fields=("company", "-id"),
-                name="syslog_company_id_idx",
+                fields=("office", "-id"),
+                name="syslog_office_id_idx",
             ),
         ]
         verbose_name = "log do sistema"

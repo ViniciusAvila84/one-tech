@@ -3,12 +3,19 @@ import uuid
 from django.core.validators import FileExtensionValidator
 from django.db import models
 
-from .files import company_logo_upload_to, validate_company_logo
+from .files import client_company_logo_upload_to, validate_company_logo
+from .office import Office
 from .status import Status, get_active_status_id
 
 
 class Company(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    office = models.ForeignKey(
+        Office,
+        on_delete=models.PROTECT,
+        related_name="client_companies",
+        verbose_name="escritório",
+    )
     name = models.CharField("nome cadastrado", max_length=255)
     trade_name = models.CharField("nome fantasia", max_length=255, blank=True)
     cnpj = models.CharField("CNPJ", max_length=18, blank=True)
@@ -25,12 +32,12 @@ class Company(models.Model):
         Status,
         on_delete=models.PROTECT,
         default=get_active_status_id,
-        related_name="companies",
+        related_name="client_companies",
         verbose_name="status",
     )
     logo = models.ImageField(
         "logo da empresa",
-        upload_to=company_logo_upload_to,
+        upload_to=client_company_logo_upload_to,
         max_length=255,
         blank=True,
         validators=[
@@ -43,8 +50,8 @@ class Company(models.Model):
 
     class Meta:
         ordering = ("name", "id")
-        verbose_name = "empresa"
-        verbose_name_plural = "empresas"
+        verbose_name = "empresa cliente"
+        verbose_name_plural = "empresas clientes"
 
     def __str__(self):
         return self.name

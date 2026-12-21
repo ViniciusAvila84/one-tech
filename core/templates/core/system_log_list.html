@@ -9,7 +9,7 @@
 
   <main class="workspace">
     <header class="topbar">
-      <div class="breadcrumb"><span>{% if request.user.role == 'super_admin' %}Configurações{% else %}Administração{% endif %}</span><span aria-hidden="true">/</span><strong>Log do sistema</strong></div>
+      <div class="breadcrumb"><span>{% if request.user.role == 'super_admin' or request.user.role == 'consultant' %}Configurações{% else %}Administração{% endif %}</span><span aria-hidden="true">/</span><strong>Log do sistema</strong></div>
       {% include "core/partials/account_menu.html" %}
     </header>
 
@@ -18,7 +18,7 @@
         <div>
           <span class="eyebrow">AUDITORIA</span>
           <h1>Log do sistema</h1>
-          <p class="page-lead">{% if request.user.role == 'super_admin' %}Consulte as ações realizadas em toda a plataforma.{% else %}Consulte as ações realizadas na sua empresa.{% endif %} Os registros são somente leitura.</p>
+          <p class="page-lead">{% if request.user.role == 'super_admin' or request.user.role == 'consultant' %}Consulte as ações realizadas em toda a plataforma.{% else %}Consulte as ações realizadas no seu escritório.{% endif %} Os registros são somente leitura.</p>
         </div>
       </section>
 
@@ -50,7 +50,7 @@
                 <tr>
                   <th scope="col">ID</th>
                   <th scope="col">Usuário</th>
-                  <th scope="col">Empresa</th>
+                  <th scope="col">Escritório</th>
                   <th scope="col">Log do sistema</th>
                   <th scope="col">Log do usuário</th>
                   <th scope="col">Data e hora</th>
@@ -61,7 +61,7 @@
                   <tr>
                     <td>{{ log.id }}</td>
                     <td>{{ log.actor_name|default:"Usuário não identificado" }}</td>
-                    <td>{{ log.company.name|default:"Plataforma" }}</td>
+                    <td>{{ log.office.name|default:"Plataforma" }}</td>
                     <td>{{ log.system_log }}</td>
                     <td>{{ log.user_log|default:"—" }}</td>
                     <td><time datetime="{{ log.created_at|date:'c' }}">{{ log.created_at|date:"d/m/Y H:i:s" }}</time></td>

@@ -7,12 +7,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from ..audit import record_system_log
 from ..forms.statuses import StatusFilterForm, StatusForm
 from ..models import Status
-from .permissions import _is_super_admin
+from .permissions import _has_global_access
 
 
 @login_required
 def status_list(request):
-    if not _is_super_admin(request.user):
+    if not _has_global_access(request.user):
         return HttpResponseForbidden()
     filter_form = StatusFilterForm(request.GET or None)
     statuses = Status.objects.all()
@@ -48,7 +48,7 @@ def status_list(request):
 
 @login_required
 def status_create(request):
-    if not _is_super_admin(request.user):
+    if not _has_global_access(request.user):
         return HttpResponseForbidden()
     form = StatusForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
@@ -78,7 +78,7 @@ def status_create(request):
 
 @login_required
 def status_update(request, pk):
-    if not _is_super_admin(request.user):
+    if not _has_global_access(request.user):
         return HttpResponseForbidden()
     status = get_object_or_404(Status, pk=pk)
     form = StatusForm(

@@ -2,7 +2,16 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from .forms.auth import ResetPasswordForm
-from .views import auth, companies, dashboard, files, statuses, system_logs, users
+from .views import (
+    auth,
+    companies,
+    dashboard,
+    files,
+    offices,
+    statuses,
+    system_logs,
+    users,
+)
 
 urlpatterns = [
     path(
@@ -63,6 +72,18 @@ urlpatterns = [
         "empresas/<uuid:pk>/editar/",
         companies.company_update,
         name="company_update",
+    ),
+    path("escritorios/", offices.office_list, name="office_list"),
+    path("escritorios/novo/", offices.office_create, name="office_create"),
+    path(
+        "escritorios/<uuid:pk>/logo/",
+        files.office_logo,
+        name="office_logo",
+    ),
+    path(
+        "escritorios/<uuid:pk>/editar/",
+        offices.office_update,
+        name="office_update",
     ),
     path("configuracoes/status/", statuses.status_list, name="status_list"),
     path("configuracoes/status/novo/", statuses.status_create, name="status_create"),

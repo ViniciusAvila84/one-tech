@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 
 from core.audit import record_system_log
-from core.models import Company
+from core.models import Office
 
 
 class Command(BaseCommand):
@@ -19,8 +19,10 @@ class Command(BaseCommand):
         )
         parser.add_argument("--password", required=True)
         parser.add_argument(
+            "--office-id",
             "--company-id",
-            help="UUID da empresa obrigatória para Administrador ou Analista.",
+            dest="office_id",
+            help="UUID do escritório obrigatório para Administrador ou Analista.",
         )
 
     def handle(self, *args, **options):
@@ -39,23 +41,23 @@ class Command(BaseCommand):
             raise CommandError("A senha não pode ficar vazia.")
 
         role = options["role"]
-        company = None
+        office = None
         if role != "super_admin":
-            company_id = options.get("company_id")
-            if not company_id:
+            office_id = options.get("office_id")
+            if not office_id:
                 raise CommandError(
-                    "Informe --company-id para vincular Administradores e Analistas."
+                    "Informe --office-id para vincular Administradores e Analistas."
                 )
             try:
-                company = Company.objects.get(pk=company_id)
-            except (Company.DoesNotExist, TypeError, ValueError, ValidationError):
-                raise CommandError("A empresa informada não foi encontrada.") from None
+                office = Office.objects.get(pk=office_id)
+            except (Office.DoesNotExist, TypeError, ValueError, ValidationError):
+                raise CommandError("O escritório informado não foi encontrado.") from None
 
         user = User(
             username=username,
             first_name=options["name"],
             role=role,
-            company=company,
+            office=office,
             must_change_password=role != "super_admin",
             is_staff=role == "super_admin",
             is_superuser=role == "super_admin",
@@ -66,7 +68,7 @@ class Command(BaseCommand):
             None,
             f"Create user + {user.pk}",
             actor_id="System",
-            company=company,
+            office=office,
         )
         self.stdout.write(
             self.style.SUCCESS(f'Usuário inicial "{username}" criado com sucesso.')

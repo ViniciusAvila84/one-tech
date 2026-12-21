@@ -1,6 +1,6 @@
 from django import forms
 
-from ..models import Company, Status, get_active_status_id
+from ..models import Company, Office, Status, get_active_status_id
 
 
 class CompanyForm(forms.ModelForm):
@@ -19,6 +19,7 @@ class CompanyForm(forms.ModelForm):
     class Meta:
         model = Company
         fields = (
+            "office",
             "name",
             "status",
             "trade_name",
@@ -64,9 +65,16 @@ class CompanyForm(forms.ModelForm):
             ),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, fixed_office=None, **kwargs):
         super().__init__(*args, **kwargs)
+        if fixed_office is not None:
+            self.fields["office"].queryset = Office.objects.filter(
+                pk=fixed_office.pk
+            )
+            self.fields["office"].initial = fixed_office
+            self.fields["office"].disabled = True
         self.fields["name"].label = "Nome cadastrado"
+        self.fields["office"].label = "Escritório"
         self.fields["status"].required = False
         self.fields["trade_name"].label = "Nome fantasia"
         self.fields["street"].label = "Logradouro"
@@ -85,6 +93,11 @@ class CompanyFilterForm(forms.Form):
         required=False,
         label="Empresa",
         widget=forms.TextInput(attrs={"placeholder": "Buscar por nome"}),
+    )
+    office = forms.ModelChoiceField(
+        required=False,
+        label="Escritório",
+        queryset=Office.objects.order_by("name"),
     )
     city = forms.ChoiceField(required=False, label="Cidade")
     state = forms.ChoiceField(required=False, label="Estado")
@@ -111,12 +124,21 @@ class CompanyFilterForm(forms.Form):
         ),
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(
+        self,
+        *args,
+        companies=None,
+        restrict_office=False,
+        **kwargs,
+    ):
         super().__init__(*args, **kwargs)
-        cities = Company.objects.exclude(city="").order_by("city").values_list(
+        if restrict_office:
+            self.fields.pop("office")
+        companies = companies if companies is not None else Company.objects.all()
+        cities = companies.exclude(city="").order_by("city").values_list(
             "city", flat=True
         ).distinct()
-        states = Company.objects.exclude(state="").order_by("state").values_list(
+        states = companies.exclude(state="").order_by("state").values_list(
             "state", flat=True
         ).distinct()
         self.fields["city"].choices = [("", "Todas as cidades")] + [

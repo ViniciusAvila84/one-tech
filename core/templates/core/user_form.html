@@ -22,7 +22,7 @@
         <div>
           <span class="eyebrow">ADMINISTRAÇÃO</span>
           <h1>{% if is_editing %}Editar usuário{% else %}Cadastrar usuário{% endif %}</h1>
-          <p class="page-lead">{% if is_editing %}Atualize os dados da conta, empresa, nível e status.{% else %}Cada conta deve pertencer a uma empresa e iniciar como Administrador ou Analista.{% endif %}</p>
+          <p class="page-lead">{% if is_editing %}Atualize os dados da conta, escritório, nível e status.{% else %}Administradores e Analistas devem pertencer a um escritório. Consultores não têm vínculo com escritório.{% endif %}</p>
         </div>
         <a class="button button-quiet" href="{% url 'user_list' %}">Voltar para usuários</a>
       </section>
