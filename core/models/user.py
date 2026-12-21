@@ -3,9 +3,14 @@ import uuid
 from django.contrib.auth.models import AbstractUser, UserManager
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
-from django.db import models
+from django.db import models, transaction
 
-from .files import profile_photo_upload_to, validate_profile_photo
+from ..file_management import copy_file_to_directory, delete_unreferenced_file
+from .files import (
+    profile_photo_upload_to,
+    user_profile_directory,
+    validate_profile_photo,
+)
 from .status import Status, get_active_status_id
 
 
@@ -132,7 +137,35 @@ class User(AbstractUser):
                 )
                 if update_fields is not None:
                     kwargs["update_fields"] = update_fields | {"is_active"}
-        super().save(*args, **kwargs)
+        using = kwargs.get("using") or self._state.db or "default"
+        may_change_office = update_fields is None or bool(
+            {"office", "office_id"} & update_fields
+        )
+        with transaction.atomic(using=using):
+            old_name = None
+            if not self._state.adding and may_change_office:
+                previous = (
+                    type(self).objects.using(using).select_for_update()
+                    .filter(pk=self.pk).values("office_id", "profile_photo").first()
+                )
+                if previous and previous["office_id"] != self.office_id:
+                    old_name = previous["profile_photo"]
+                    if old_name and old_name == self.profile_photo.name:
+                        copied = copy_file_to_directory(
+                            self.profile_photo, user_profile_directory(self)
+                        )
+                        if copied and update_fields is not None:
+                            kwargs["update_fields"] = (
+                                set(kwargs["update_fields"]) | {"profile_photo"}
+                            )
+            super().save(*args, **kwargs)
+            if old_name and old_name != self.profile_photo.name:
+                transaction.on_commit(
+                    lambda: delete_unreferenced_file(
+                        self.profile_photo.storage, old_name
+                    ),
+                    using=using,
+                )
 
     def __str__(self):
         return self.get_full_name() or self.username

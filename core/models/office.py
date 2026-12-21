@@ -3,13 +3,21 @@ import uuid
 from django.core.validators import FileExtensionValidator
 from django.db import models
 
-from .files import office_logo_upload_to, validate_company_logo
+from .files import (
+    build_office_storage_path,
+    ensure_office_directory,
+    office_logo_upload_to,
+    validate_company_logo,
+)
 from .status import Status, get_active_status_id
 
 
 class Office(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField("nome cadastrado", max_length=255)
+    storage_path = models.CharField(
+        "pasta de arquivos", max_length=130, unique=True, editable=False
+    )
     trade_name = models.CharField("nome fantasia", max_length=255, blank=True)
     cnpj = models.CharField("CNPJ", max_length=18, blank=True)
     email = models.EmailField("e-mail", blank=True)
@@ -51,3 +59,10 @@ class Office(models.Model):
 
     def __str__(self):
         return self.name
+
+    def save(self, *args, **kwargs):
+        if self._state.adding:
+            if not self.storage_path:
+                self.storage_path = build_office_storage_path(self.name, self.pk)
+            ensure_office_directory(self.storage_path)
+        super().save(*args, **kwargs)
