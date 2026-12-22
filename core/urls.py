@@ -63,6 +63,7 @@ urlpatterns = [
     ),
     path("empresas/", companies.company_list, name="company_list"),
     path("empresas/nova/", companies.company_create, name="company_create"),
+    path("empresas/<uuid:pk>/", companies.company_detail, name="company_detail"),
     path(
         "empresas/<uuid:pk>/logo/",
         files.company_logo,

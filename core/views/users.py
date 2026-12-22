@@ -88,7 +88,7 @@ def user_list(request):
     users = User.objects.exclude(role=User.Role.SUPER_ADMIN)
     if request.user.role == User.Role.CONSULTANT:
         users = users.exclude(role=User.Role.CONSULTANT)
-    users = users.select_related("office", "status")
+    users = users.select_related("office", "company", "status")
     if office_restricted:
         users = users.filter(office_id=request.user.office_id)
     filters_active = False
@@ -151,13 +151,17 @@ def user_create(request):
             form.cleaned_data["user_log"],
             office=user.office,
         )
-        messages.success(
-            request,
-            (
+        if user.role == User.Role.CONTACT:
+            messages.success(
+                request,
+                f'O contato “{user.username}” foi cadastrado sem acesso à plataforma.',
+            )
+        else:
+            messages.success(
+                request,
                 f'O usuário “{user.username}” foi cadastrado e deverá trocar '
-                "a senha no primeiro acesso."
-            ),
-        )
+                "a senha no primeiro acesso.",
+            )
         return redirect("user_list")
 
     return render(request, "core/user_form.html", {"form": form})

@@ -22,7 +22,7 @@
         <div>
           <span class="eyebrow">ADMINISTRAÇÃO</span>
           <h1>{% if is_editing %}Editar usuário{% else %}Cadastrar usuário{% endif %}</h1>
-          <p class="page-lead">{% if is_editing %}Atualize os dados da conta, escritório, nível e status.{% else %}Administradores e Analistas devem pertencer a um escritório. Consultores não têm vínculo com escritório.{% endif %}</p>
+          <p class="page-lead">Consultores não têm escritório. Contatos pertencem a uma empresa e não podem acessar a plataforma até a disponibilização do portal.</p>
         </div>
         <a class="button button-quiet" href="{% url 'user_list' %}">Voltar para usuários</a>
       </section>
@@ -52,9 +52,9 @@
                   <small class="field-help">{{ field.help_text }}</small>
                 {% endif %}
                 {% if field.name == 'password1' and is_editing %}
-                  <small class="field-help">Deixe em branco para manter a senha atual. Se informar uma nova senha, ela será temporária e deverá ser trocada no próximo acesso.</small>
+                  <small class="field-help">Deixe em branco para manter a senha. Ao mudar um contato para outro perfil, informe uma senha temporária.</small>
                 {% elif field.name == 'password1' %}
-                  <small class="field-help">O usuário deverá criar uma nova senha no primeiro acesso.</small>
+                  <small class="field-help">Obrigatória para usuários com acesso; deixe em branco para contatos. A senha temporária deve ser trocada no primeiro acesso.</small>
                 {% endif %}
               </div>
             {% endfor %}

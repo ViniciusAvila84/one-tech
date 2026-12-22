@@ -1,0 +1,39 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ company.name }} | Conecta{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block content %}
+<div class="app-shell">
+  {% include "core/partials/sidebar.html" %}
+  <main class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb"><a href="{% url 'company_list' %}">Empresas</a><span aria-hidden="true">/</span><strong>Consulta</strong></div>
+      {% include "core/partials/account_menu.html" %}
+    </header>
+    <div class="dashboard-content">
+      <section class="welcome-row">
+        <div><span class="eyebrow">CONSULTA</span><h1>{{ company.name }}</h1><p class="page-lead">Dados da empresa cliente.</p></div>
+        <a class="button button-quiet" href="{% url 'company_list' %}">Voltar para empresas</a>
+      </section>
+      <section class="panel company-card">
+        {% if company.logo %}<img class="company-logo" src="{% url 'company_logo' company.pk %}" alt="Logo da empresa {{ company.name }}" width="54" height="54">{% endif %}
+        <div class="company-card-details">
+          <span><strong>Escritório</strong>{{ company.office.name }}</span>
+          <span><strong>Status</strong>{{ company.status.name }}</span>
+          <span><strong>Nome fantasia</strong>{{ company.trade_name|default:"—" }}</span>
+          <span><strong>CNPJ</strong>{{ company.cnpj|default:"—" }}</span>
+          <span><strong>E-mail</strong>{{ company.email|default:"—" }}</span>
+          <span><strong>Telefone</strong>{{ company.phone|default:"—" }}</span>
+          <span><strong>CEP</strong>{{ company.postal_code|default:"—" }}</span>
+          <span><strong>Logradouro</strong>{{ company.street|default:"—" }}</span>
+          <span><strong>Número</strong>{{ company.number|default:"—" }}</span>
+          <span><strong>Complemento</strong>{{ company.complement|default:"—" }}</span>
+          <span><strong>Bairro</strong>{{ company.neighborhood|default:"—" }}</span>
+          <span><strong>Cidade</strong>{{ company.city|default:"—" }}</span>
+          <span><strong>UF</strong>{{ company.state|default:"—" }}</span>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

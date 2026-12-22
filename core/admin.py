@@ -1,5 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.forms import UserChangeForm
+from django.core.exceptions import PermissionDenied, ValidationError
 
 from .audit import record_system_log
 from .models import Status, SystemLog, User
@@ -13,12 +15,23 @@ def _can_access_admin(user):
     return user.is_superuser or _is_consultant(user)
 
 
+class OneTechAdminUserChangeForm(UserChangeForm):
+    def clean_role(self):
+        role = self.cleaned_data["role"]
+        if role != self.instance.role and User.Role.CONTACT in {role, self.instance.role}:
+            raise ValidationError(
+                "Para alterar o perfil de ou para contato, utilize o cadastro de usuários."
+            )
+        return role
+
+
 @admin.register(User)
 class OneTechUserAdmin(UserAdmin):
+    form = OneTechAdminUserChangeForm
     fieldsets = UserAdmin.fieldsets + (
         (
             "Acesso Conecta",
-            {"fields": ("role", "status", "office", "must_change_password")},
+            {"fields": ("role", "status", "office", "company", "must_change_password")},
         ),
     )
     readonly_fields = ("must_change_password",)
@@ -40,6 +53,31 @@ class OneTechUserAdmin(UserAdmin):
         "is_active",
         "is_staff",
     )
+
+    @admin.display(description="Acesso do contato")
+    def contact_access_message(self, obj):
+        return "O acesso será disponibilizado com o portal da empresa."
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = super().get_readonly_fields(request, obj)
+        if obj and obj.role == User.Role.CONTACT:
+            return (*fields, "contact_access_message")
+        return fields
+
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        if obj and obj.role == User.Role.CONTACT:
+            return tuple(
+                (name, {
+                    **options,
+                    "fields": tuple(
+                        "contact_access_message" if field == "password" else field
+                        for field in options["fields"]
+                    ),
+                })
+                for name, options in fieldsets
+            )
+        return fieldsets
 
     def has_add_permission(self, request):
         return False
@@ -85,9 +123,23 @@ class OneTechUserAdmin(UserAdmin):
             form.base_fields["role"].choices = tuple(
                 choice
                 for choice in form.base_fields["role"].choices
-                if choice[0] in {User.Role.ADMIN, User.Role.ANALYST}
+                if choice[0] in {
+                    User.Role.ADMIN, User.Role.ANALYST, User.Role.MANAGER, User.Role.CONTACT
+                }
             )
         return form
+
+    def user_change_password(self, request, id, form_url=""):
+        user = self.get_object(request, id)
+        if user and user.role == User.Role.CONTACT:
+            raise PermissionDenied
+        response = super().user_change_password(request, id, form_url)
+        if request.method == "POST" and response.status_code == 302 and user:
+            if request.user.pk != user.pk:
+                user.must_change_password = True
+                user.save(update_fields={"must_change_password"})
+            record_system_log(request, f"Reset user password + {user.pk}", office=user.office)
+        return response
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)

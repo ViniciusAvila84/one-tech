@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.password_validation import validate_password
 
-from ..models import Office, User
+from ..models import Company, Office, User
 
 
 class ProfileForm(forms.ModelForm):
@@ -99,14 +99,26 @@ class UserManagementFormMixin:
         can_promote_analyst = kwargs.pop("can_promote_analyst", False)
         can_manage_consultants = kwargs.pop("can_manage_consultants", False)
         super().__init__(*args, **kwargs)
+        self.original_role = None if self.instance._state.adding else self.instance.role
         self.fields["office"].required = not can_manage_consultants
+        self.fields["company"].queryset = Company.objects.select_related("office")
+        self.fields["company"].help_text = (
+            "Obrigatória somente para contato; deve pertencer ao escritório selecionado."
+        )
         if fixed_office:
             self.fields["office"].queryset = Office.objects.filter(
                 pk=fixed_office.pk
             )
             self.fields["office"].initial = fixed_office
             self.fields["office"].disabled = True
-        role_choices = [(User.Role.ANALYST, User.Role.ANALYST.label)]
+            self.fields["company"].queryset = self.fields["company"].queryset.filter(
+                office=fixed_office
+            )
+        role_choices = [
+            (User.Role.ANALYST, User.Role.ANALYST.label),
+            (User.Role.MANAGER, User.Role.MANAGER.label),
+            (User.Role.CONTACT, User.Role.CONTACT.label),
+        ]
         if (
             self.instance._state.adding
             or can_promote_analyst
@@ -145,6 +157,7 @@ class UserManagementFormMixin:
         cleaned_data = super().clean()
         role = cleaned_data.get("role")
         office = cleaned_data.get("office")
+        company = cleaned_data.get("company")
         if role == User.Role.CONSULTANT and office:
             self.add_error(
                 "office",
@@ -152,10 +165,25 @@ class UserManagementFormMixin:
             )
         elif role not in {User.Role.SUPER_ADMIN, User.Role.CONSULTANT} and not office:
             self.add_error("office", "Vincule o usuário a um escritório.")
+        if role == User.Role.CONTACT:
+            if not company:
+                self.add_error("company", "Selecione a empresa do contato.")
+            elif office and company.office_id != office.pk:
+                self.add_error("company", "A empresa deve pertencer ao escritório do usuário.")
+        elif role and company:
+            self.add_error("company", "Somente contatos podem ser vinculados a uma empresa.")
         return cleaned_data
 
 
+class ContactCompanyChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, company):
+        return f"{company.name} — {company.office.name}"
+
+
 class UserCreateForm(UserManagementFormMixin, forms.ModelForm):
+    company = ContactCompanyChoiceField(
+        queryset=Company.objects.none(), required=False, label="Empresa do contato"
+    )
     user_log = forms.CharField(
         required=False,
         max_length=1000,
@@ -169,12 +197,14 @@ class UserCreateForm(UserManagementFormMixin, forms.ModelForm):
     )
     password1 = forms.CharField(
         label="Senha inicial",
+        required=False,
         widget=forms.PasswordInput(
             attrs={"autocomplete": "new-password"},
         ),
     )
     password2 = forms.CharField(
         label="Confirme a senha inicial",
+        required=False,
         widget=forms.PasswordInput(
             attrs={"autocomplete": "new-password"},
         ),
@@ -188,6 +218,7 @@ class UserCreateForm(UserManagementFormMixin, forms.ModelForm):
             "last_name",
             "email",
             "office",
+            "company",
             "role",
             "status",
             "profile_photo",
@@ -214,6 +245,14 @@ class UserCreateForm(UserManagementFormMixin, forms.ModelForm):
         cleaned_data = super().clean()
         password1 = cleaned_data.get("password1")
         password2 = cleaned_data.get("password2")
+        if cleaned_data.get("role") == User.Role.CONTACT:
+            if password1 or password2:
+                self.add_error("password1", "Contatos ainda não podem ter senha de acesso.")
+            return cleaned_data
+        if not password1:
+            self.add_error("password1", "Informe a senha inicial.")
+        if not password2:
+            self.add_error("password2", "Confirme a senha inicial.")
         if password1 and password2 and password1 != password2:
             self.add_error("password2", "As senhas informadas não coincidem.")
         if password1:
@@ -222,8 +261,12 @@ class UserCreateForm(UserManagementFormMixin, forms.ModelForm):
 
     def save(self, commit=True):
         user = super().save(commit=False)
-        user.set_password(self.cleaned_data["password1"])
-        user.must_change_password = True
+        if user.role == User.Role.CONTACT:
+            user.set_unusable_password()
+            user.must_change_password = False
+        else:
+            user.set_password(self.cleaned_data["password1"])
+            user.must_change_password = True
         self._apply_access_defaults(user)
         if commit:
             user.save()
@@ -232,6 +275,9 @@ class UserCreateForm(UserManagementFormMixin, forms.ModelForm):
 
 
 class UserUpdateForm(UserManagementFormMixin, forms.ModelForm):
+    company = ContactCompanyChoiceField(
+        queryset=Company.objects.none(), required=False, label="Empresa do contato"
+    )
     user_log = forms.CharField(
         required=False,
         max_length=1000,
@@ -266,6 +312,13 @@ class UserUpdateForm(UserManagementFormMixin, forms.ModelForm):
         cleaned_data = super().clean()
         password1 = cleaned_data.get("password1")
         password2 = cleaned_data.get("password2")
+        if cleaned_data.get("role") == User.Role.CONTACT:
+            if password1 or password2:
+                self.add_error("password1", "Contatos ainda não podem ter senha de acesso.")
+            return cleaned_data
+        if self.original_role == User.Role.CONTACT and not password1 and not password2:
+            self.add_error("password1", "Informe uma senha temporária para liberar o acesso.")
+            self.add_error("password2", "Confirme a nova senha temporária.")
         if password1 or password2:
             if not password1:
                 self.add_error("password1", "Informe a nova senha temporária.")
@@ -279,7 +332,10 @@ class UserUpdateForm(UserManagementFormMixin, forms.ModelForm):
 
     def save(self, commit=True):
         user = super().save(commit=False)
-        if self.cleaned_data.get("password1"):
+        if user.role == User.Role.CONTACT:
+            user.set_unusable_password()
+            user.must_change_password = False
+        elif self.cleaned_data.get("password1"):
             user.set_password(self.cleaned_data["password1"])
             user.must_change_password = True
         self._apply_access_defaults(user)
@@ -307,6 +363,8 @@ class UserFilterForm(forms.Form):
             ("", "Todos os níveis"),
             (User.Role.ADMIN, User.Role.ADMIN.label),
             (User.Role.ANALYST, User.Role.ANALYST.label),
+            (User.Role.MANAGER, User.Role.MANAGER.label),
+            (User.Role.CONTACT, User.Role.CONTACT.label),
         ),
     )
 

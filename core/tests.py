@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import make_password
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.staticfiles import finders
 from django.core import mail
@@ -1792,7 +1793,7 @@ class UserManagementTests(TestCase):
                 for value, label in form.fields["role"].choices
                 if value
             ],
-            [User.Role.ADMIN, User.Role.ANALYST],
+            [User.Role.ADMIN, User.Role.ANALYST, User.Role.MANAGER, User.Role.CONTACT],
         )
         self.assertNotContains(response, "Super Admin")
 
@@ -2134,7 +2135,7 @@ class UserManagementTests(TestCase):
         ]
         self.assertEqual(
             admin_role_choices,
-            [User.Role.ADMIN, User.Role.ANALYST],
+            [User.Role.ADMIN, User.Role.ANALYST, User.Role.MANAGER, User.Role.CONTACT],
         )
 
         create_response = self.client.get(reverse("user_create"))
@@ -2146,7 +2147,10 @@ class UserManagementTests(TestCase):
             ].choices
             if value
         ]
-        self.assertEqual(role_choices, [User.Role.ADMIN, User.Role.ANALYST])
+        self.assertEqual(
+            role_choices,
+            [User.Role.ADMIN, User.Role.ANALYST, User.Role.MANAGER, User.Role.CONTACT],
+        )
 
         update_response = self.client.post(
             reverse("user_update", kwargs={"pk": target.pk}),
@@ -2165,3 +2169,241 @@ class UserManagementTests(TestCase):
         self.assertIn("role", update_response.context["form"].errors)
         target.refresh_from_db()
         self.assertEqual(target.role, User.Role.ANALYST)
+
+
+class NewRoleTests(TestCase):
+    def setUp(self):
+        self.office = Office.objects.create(name="Escritório próprio")
+        self.other_office = Office.objects.create(name="Escritório externo")
+        self.company = Company.objects.create(office=self.office, name="Cliente próprio")
+        self.other_company = Company.objects.create(
+            office=self.other_office, name="Cliente externo"
+        )
+        self.admin = create_test_user(
+            username="office-admin", password="safe-password-2026",
+            role=User.Role.ADMIN, office=self.office,
+        )
+        self.consultant = create_test_user(
+            username="consultant", password="safe-password-2026",
+            role=User.Role.CONSULTANT,
+        )
+        self.super_admin = create_test_user(
+            username="super-admin", password="safe-password-2026",
+            role=User.Role.SUPER_ADMIN, is_staff=True, is_superuser=True,
+        )
+
+    def user_data(self, username, role, **extra):
+        data = {
+            "username": username,
+            "first_name": "Novo",
+            "last_name": "Usuário",
+            "email": f"{username}@example.com",
+            "office": str(self.office.pk),
+            "role": role,
+            "status": str(Status.objects.get(code="active").pk),
+        }
+        data.update(extra)
+        return data
+
+    def test_authorized_roles_create_manager_and_contact_and_record_audit(self):
+        for actor in (self.admin, self.consultant, self.super_admin):
+            self.client.force_login(actor)
+            for role in (User.Role.MANAGER, User.Role.CONTACT):
+                username = f"{actor.username}-{role}"
+                data = self.user_data(username, role, user_log="Novo vínculo")
+                if role == User.Role.CONTACT:
+                    data["company"] = str(self.company.pk)
+                else:
+                    data.update(
+                        password1="Initial-Account-Passphrase-2026!",
+                        password2="Initial-Account-Passphrase-2026!",
+                    )
+                with self.subTest(actor=actor.username, role=role):
+                    response = self.client.post(reverse("user_create"), data)
+                    self.assertRedirects(
+                        response, reverse("user_list"), fetch_redirect_response=False
+                    )
+                    user = User.objects.get(username=username)
+                    self.assertEqual(user.office_id, self.office.pk)
+                    self.assertEqual(user.company_id, self.company.pk if role == User.Role.CONTACT else None)
+                    self.assertEqual(user.has_usable_password(), role != User.Role.CONTACT)
+                    self.assertEqual(user.must_change_password, role != User.Role.CONTACT)
+                    self.assertTrue(SystemLog.objects.filter(
+                        actor_id=str(actor.pk), office=self.office,
+                        system_log=f"Create user + {user.pk}", user_log="Novo vínculo",
+                    ).exists())
+
+    def test_contact_company_must_belong_to_office_and_is_required(self):
+        for actor in (self.admin, self.consultant, self.super_admin):
+            self.client.force_login(actor)
+            for company in ("", str(self.other_company.pk)):
+                with self.subTest(actor=actor.username, company=company):
+                    response = self.client.post(
+                        reverse("user_create"),
+                        self.user_data("invalid-contact", User.Role.CONTACT, company=company),
+                    )
+                    self.assertEqual(response.status_code, 200)
+                    self.assertIn("company", response.context["form"].errors)
+                    self.assertFalse(User.objects.filter(username="invalid-contact").exists())
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("user_create"))
+        self.assertNotContains(response, self.other_company.name)
+
+    def test_contact_cannot_be_given_a_password_during_registration(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            reverse("user_create"),
+            self.user_data(
+                "contact-with-password", User.Role.CONTACT,
+                company=str(self.company.pk),
+                password1="Initial-Account-Passphrase-2026!",
+                password2="Initial-Account-Passphrase-2026!",
+            ),
+        )
+        self.assertIn("password1", response.context["form"].errors)
+        self.assertFalse(User.objects.filter(username="contact-with-password").exists())
+
+    def test_contact_cannot_authenticate_or_keep_an_existing_session(self):
+        user = create_test_user(
+            username="session-user", password="existing-password-2026",
+            office=self.office, role=User.Role.ANALYST,
+        )
+        self.client.force_login(user)
+        User.objects.filter(pk=user.pk).update(
+            role=User.Role.CONTACT, company=self.company,
+            password=make_password("existing-password-2026"),
+        )
+        self.assertEqual(self.client.get(reverse("home")).status_code, 302)
+        self.assertFalse(self.client.login(
+            username=user.username, password="existing-password-2026"
+        ))
+
+    def test_manager_has_read_only_access_only_to_own_office(self):
+        manager = create_test_user(
+            username="manager", password="safe-password-2026",
+            office=self.office, role=User.Role.MANAGER,
+        )
+        self.company.street = "Rua de consulta"
+        self.company.save()
+        self.client.force_login(manager)
+        response = self.client.get(reverse("company_list"))
+        self.assertContains(response, self.company.name)
+        self.assertNotContains(response, self.other_company.name)
+        self.assertNotContains(response, reverse("company_create"))
+        self.assertNotContains(response, reverse("company_update", args=[self.company.pk]))
+        detail = self.client.get(reverse("company_detail", args=[self.company.pk]))
+        self.assertContains(detail, "Rua de consulta")
+        self.assertEqual(
+            self.client.get(reverse("company_detail", args=[self.other_company.pk])).status_code,
+            404,
+        )
+        for url in (
+            reverse("company_create"), reverse("company_update", args=[self.company.pk]),
+            reverse("user_list"), reverse("user_create"), reverse("system_log_list"),
+        ):
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 403)
+                self.assertEqual(self.client.post(url, {}).status_code, 403)
+
+    def test_change_to_and_from_contact_requires_new_temporary_password(self):
+        user = create_test_user(
+            username="transition-user", password="old-password-2026",
+            office=self.office, role=User.Role.ANALYST,
+        )
+        self.client.force_login(self.admin)
+        url = reverse("user_update", args=[user.pk])
+        response = self.client.post(url, self.user_data(
+            user.username, User.Role.CONTACT, company=str(self.company.pk),
+        ))
+        self.assertEqual(response.status_code, 302)
+        user.refresh_from_db()
+        self.assertFalse(user.has_usable_password())
+        self.assertFalse(user.must_change_password)
+        data = self.user_data(user.username, User.Role.MANAGER)
+        response = self.client.post(url, data)
+        self.assertIn("password1", response.context["form"].errors)
+        data.update(password1="Initial-Account-Passphrase-2026!", password2="Initial-Account-Passphrase-2026!")
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        user.refresh_from_db()
+        self.assertEqual(user.role, User.Role.MANAGER)
+        self.assertIsNone(user.company_id)
+        self.assertTrue(user.must_change_password)
+        self.assertTrue(user.check_password(data["password1"]))
+        self.assertTrue(SystemLog.objects.filter(
+            system_log=f"Reset user password + {user.pk}", office=self.office
+        ).exists())
+
+    def test_company_with_contact_cannot_be_transferred(self):
+        User.objects.create_user(
+            username="company-contact", role=User.Role.CONTACT,
+            office=self.office, company=self.company,
+        )
+        self.client.force_login(self.super_admin)
+        response = self.client.post(
+            reverse("company_update", args=[self.company.pk]),
+            {"office": str(self.other_office.pk), "name": self.company.name},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("office", response.context["form"].errors)
+        self.company.refresh_from_db()
+        self.company.office = self.other_office
+        with self.assertRaises(ValidationError):
+            self.company.save()
+        self.company.refresh_from_db()
+        self.assertEqual(self.company.office_id, self.office.pk)
+
+    def test_contact_rejects_mismatched_office_even_on_model_save(self):
+        with self.assertRaises(ValidationError):
+            User.objects.create_user(
+                username="wrong-office", role=User.Role.CONTACT,
+                office=self.office, company=self.other_company,
+            )
+
+    def test_django_admin_cannot_set_contact_password_or_change_contact_role(self):
+        contact = User.objects.create_user(
+            username="admin-contact", role=User.Role.CONTACT,
+            office=self.office, company=self.company,
+        )
+        self.client.force_login(self.super_admin)
+        change_page = self.client.get(reverse("admin:core_user_change", args=[contact.pk]))
+        self.assertContains(change_page, "O acesso será disponibilizado com o portal da empresa.")
+        password_url = reverse("admin:auth_user_password_change", args=[contact.pk])
+        self.assertEqual(self.client.get(password_url).status_code, 403)
+        self.assertEqual(self.client.post(
+            password_url,
+            {"password1": "Initial-Account-Passphrase-2026!",
+             "password2": "Initial-Account-Passphrase-2026!"},
+        ).status_code, 403)
+        from django.contrib import admin
+
+        request = RequestFactory().get("/")
+        request.user = self.super_admin
+        form_class = admin.site._registry[User].get_form(request, contact, change=True)
+        form = form_class(
+            data={
+                "username": contact.username, "role": User.Role.MANAGER,
+                "office": str(self.office.pk), "status": str(contact.status_id),
+            },
+            instance=contact,
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("role", form.errors)
+
+    def test_django_admin_reset_for_manager_requires_password_change(self):
+        manager = create_test_user(
+            username="reset-manager", password="old-password-2026",
+            office=self.office, role=User.Role.MANAGER,
+        )
+        self.client.force_login(self.super_admin)
+        response = self.client.post(
+            reverse("admin:auth_user_password_change", args=[manager.pk]),
+            {"password1": "Initial-Account-Passphrase-2026!",
+             "password2": "Initial-Account-Passphrase-2026!"},
+        )
+        self.assertEqual(response.status_code, 302)
+        manager.refresh_from_db()
+        self.assertTrue(manager.must_change_password)
+        self.assertTrue(manager.check_password("Initial-Account-Passphrase-2026!"))
+        self.assertTrue(SystemLog.objects.filter(
+            system_log=f"Reset user password + {manager.pk}", office=self.office
+        ).exists())
