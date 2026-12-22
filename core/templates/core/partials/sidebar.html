@@ -56,6 +56,13 @@
     </details>
     {% endif %}
 
+    {% if request.user.role == 'manager' %}
+      <a class="nav-item{% if request.resolver_match.url_name == 'company_list' or request.resolver_match.url_name == 'company_detail' %} nav-item-active{% endif %}" href="{% url 'company_list' %}">
+        <span class="nav-icon" aria-hidden="true">▤</span>
+        <span>Empresas</span>
+      </a>
+    {% endif %}
+
     {% if request.user.role == 'super_admin' or request.user.role == 'consultant' or request.user.role == 'admin' %}
       <details class="nav-group"{% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' or request.resolver_match.url_name == 'office_list' or request.resolver_match.url_name == 'office_create' or request.resolver_match.url_name == 'office_update' or request.resolver_match.url_name == 'company_list' or request.resolver_match.url_name == 'company_create' or request.resolver_match.url_name == 'company_update' or request.resolver_match.url_name == 'status_list' or request.resolver_match.url_name == 'status_create' or request.resolver_match.url_name == 'status_update' or request.resolver_match.url_name == 'system_log_list' %} open{% endif %}>
         <summary class="nav-item nav-group-summary{% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' or request.resolver_match.url_name == 'office_list' or request.resolver_match.url_name == 'office_create' or request.resolver_match.url_name == 'office_update' or request.resolver_match.url_name == 'company_list' or request.resolver_match.url_name == 'company_create' or request.resolver_match.url_name == 'company_update' or request.resolver_match.url_name == 'status_list' or request.resolver_match.url_name == 'status_create' or request.resolver_match.url_name == 'status_update' or request.resolver_match.url_name == 'system_log_list' %} nav-item-active{% endif %}">

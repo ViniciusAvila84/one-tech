@@ -35,6 +35,8 @@ class User(AbstractUser):
         CONSULTANT = "consultant", "Consultor"
         ADMIN = "admin", "Administrador"
         ANALYST = "analyst", "Analista"
+        MANAGER = "manager", "Gestor"
+        CONTACT = "contact", "Contato da empresa"
 
     role = models.CharField(
         "nível de acesso",
@@ -57,6 +59,15 @@ class User(AbstractUser):
         related_name="users",
         verbose_name="escritório",
     )
+    company = models.ForeignKey(
+        "Company",
+        on_delete=models.PROTECT,
+        db_index=False,
+        null=True,
+        blank=True,
+        related_name="contacts",
+        verbose_name="empresa do contato",
+    )
     must_change_password = models.BooleanField(
         "deve trocar a senha no próximo acesso",
         default=False,
@@ -77,17 +88,21 @@ class User(AbstractUser):
     class Meta:
         verbose_name = "usuário"
         verbose_name_plural = "usuários"
+        # The old company-to-office rename retains its original index name on PostgreSQL.
+        indexes = (models.Index(fields=("company",), name="user_contact_company_idx"),)
         constraints = (
             models.CheckConstraint(
                 condition=(
-                    models.Q(role="super_admin")
-                    | models.Q(role="consultant", office__isnull=True)
+                    models.Q(role="super_admin", company__isnull=True)
+                    | models.Q(role="consultant", office__isnull=True, company__isnull=True)
                     | models.Q(
-                        role__in=("admin", "analyst"),
+                        role__in=("admin", "analyst", "manager"),
                         office__isnull=False,
+                        company__isnull=True,
                     )
+                    | models.Q(role="contact", office__isnull=False, company__isnull=False)
                 ),
-                name="user_office_required_for_office_roles",
+                name="user_role_office_company_valid",
             ),
         )
 
@@ -102,11 +117,28 @@ class User(AbstractUser):
             and not self.office_id
         ):
             raise ValidationError({"office": "Vincule o usuário a um escritório."})
+        if self.role == self.Role.CONTACT:
+            if not self.company_id:
+                raise ValidationError({"company": "Selecione a empresa do contato."})
+            if self.office_id and self.company.office_id != self.office_id:
+                raise ValidationError(
+                    {"company": "A empresa deve pertencer ao escritório do usuário."}
+                )
+        elif self.company_id:
+            raise ValidationError(
+                {"company": "Somente contatos podem ser vinculados a uma empresa."}
+            )
 
     def save(self, *args, **kwargs):
         update_fields = kwargs.get("update_fields")
         if update_fields is not None:
             update_fields = set(update_fields)
+
+        if self.role == self.Role.CONTACT and self.has_usable_password():
+            self.set_unusable_password()
+            self.must_change_password = False
+            if update_fields is not None:
+                update_fields.update({"password", "must_change_password"})
 
         if self.role == self.Role.CONSULTANT:
             self.is_staff = True
@@ -142,6 +174,17 @@ class User(AbstractUser):
             {"office", "office_id"} & update_fields
         )
         with transaction.atomic(using=using):
+            if self.role == self.Role.CONTACT and self.company_id:
+                from .company import Company
+
+                company_office = (
+                    Company.objects.using(using).select_for_update()
+                    .filter(pk=self.company_id).values_list("office_id", flat=True).first()
+                )
+                if company_office != self.office_id:
+                    raise ValidationError(
+                        {"company": "A empresa deve pertencer ao escritório do usuário."}
+                    )
             old_name = None
             if not self._state.adding and may_change_office:
                 previous = (

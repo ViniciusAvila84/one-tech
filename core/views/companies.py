@@ -13,7 +13,7 @@ def _companies_for_user(user):
     companies = Company.objects.select_related("office", "status")
     if _has_global_access(user):
         return companies
-    if user.role == User.Role.ADMIN and user.office_id:
+    if user.role in {User.Role.ADMIN, User.Role.MANAGER} and user.office_id:
         return companies.filter(office_id=user.office_id)
     return None
 
@@ -67,8 +67,18 @@ def company_list(request):
             "filter_form": filter_form,
             "filters_active": filters_active,
             "show_office": global_access,
+            "can_manage": request.user.role != User.Role.MANAGER,
         },
     )
+
+
+@login_required
+def company_detail(request, pk):
+    companies = _companies_for_user(request.user)
+    if companies is None:
+        return HttpResponseForbidden()
+    company = get_object_or_404(companies, pk=pk)
+    return render(request, "core/company_detail.html", {"company": company})
 
 
 @login_required

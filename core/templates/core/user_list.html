@@ -64,8 +64,11 @@
               <div class="user-card-details">
                 <span><strong>Escritório</strong>{% if managed_user.office_id %}{{ managed_user.office.name }}{% else %}Sem escritório{% endif %}</span>
                 <span><strong>Nível</strong>{{ managed_user.get_role_display }}</span>
+                {% if managed_user.company_id %}<span><strong>Empresa</strong>{{ managed_user.company.name }}</span>{% endif %}
                 <span><strong>Status</strong>{{ managed_user.status.name }}</span>
-                {% if managed_user.must_change_password %}
+                {% if managed_user.role == 'contact' %}
+                  <span><strong>Acesso</strong>Portal indisponível</span>
+                {% elif managed_user.must_change_password %}
                   <span class="user-first-login"><strong>Acesso</strong>Troca de senha pendente</span>
                 {% endif %}
               </div>
@@ -98,7 +101,7 @@
         </section>
       {% endif %}
 
-      <footer class="dashboard-footer">Novos usuários devem trocar a senha no primeiro acesso.</footer>
+      <footer class="dashboard-footer">Usuários com senha temporária devem trocá-la no primeiro acesso. Contatos ainda não têm acesso.</footer>
     </div>
   </main>
 </div>

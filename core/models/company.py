@@ -1,6 +1,7 @@
 import uuid
 
 from django.core.validators import FileExtensionValidator
+from django.core.exceptions import ValidationError
 from django.db import models, transaction
 
 from ..file_management import copy_file_to_directory, delete_unreferenced_file
@@ -61,6 +62,17 @@ class Company(models.Model):
     def __str__(self):
         return self.name
 
+    def clean(self):
+        super().clean()
+        if not self._state.adding and self.office_id:
+            previous_office = type(self).objects.filter(pk=self.pk).values_list(
+                "office_id", flat=True
+            ).first()
+            if previous_office != self.office_id and self.contacts.exists():
+                raise ValidationError(
+                    {"office": "Não é possível transferir uma empresa com contatos vinculados."}
+                )
+
     def save(self, *args, **kwargs):
         update_fields = kwargs.get("update_fields")
         may_change_office = update_fields is None or bool(
@@ -75,6 +87,10 @@ class Company(models.Model):
                     .filter(pk=self.pk).values("office_id", "logo").first()
                 )
                 if previous and previous["office_id"] != self.office_id:
+                    if self.contacts.using(using).exists():
+                        raise ValidationError(
+                            {"office": "Não é possível transferir uma empresa com contatos vinculados."}
+                        )
                     old_name = previous["logo"]
                     if old_name and old_name == self.logo.name:
                         copied = copy_file_to_directory(
