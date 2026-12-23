@@ -10,6 +10,7 @@ from .views import (
     offices,
     statuses,
     system_logs,
+    teams,
     users,
 )
 
@@ -64,6 +65,9 @@ urlpatterns = [
     path("empresas/", companies.company_list, name="company_list"),
     path("empresas/nova/", companies.company_create, name="company_create"),
     path("empresas/<uuid:pk>/", companies.company_detail, name="company_detail"),
+    path("equipes/", teams.team_list, name="team_list"),
+    path("equipes/nova/", teams.team_create, name="team_create"),
+    path("equipes/<uuid:pk>/editar/", teams.team_update, name="team_update"),
     path(
         "empresas/<uuid:pk>/logo/",
         files.company_logo,

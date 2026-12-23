@@ -9,6 +9,7 @@ from .files import (
     validate_profile_photo,
 )
 from .office import Office
+from .service_team import ServiceTeam, ServiceTeamCompany, ServiceTeamMembership
 from .status import ACTIVE_STATUS_ID, Status, get_active_status_id
 from .system_log import SystemLog
 from .user import OneTechUserManager, User
@@ -19,6 +20,9 @@ __all__ = [
     "Office",
     "OneTechUserManager",
     "Status",
+    "ServiceTeam",
+    "ServiceTeamCompany",
+    "ServiceTeamMembership",
     "SystemLog",
     "User",
     "client_company_logo_upload_to",

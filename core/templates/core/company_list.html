@@ -18,7 +18,7 @@
         <div>
           <span class="eyebrow">CADASTROS</span>
           <h1>Empresas</h1>
-          <p class="page-lead">{% if show_office %}Consulte e gerencie as empresas clientes vinculadas aos escritórios.{% elif can_manage %}Cadastre e consulte as empresas clientes deste escritório.{% else %}Consulte as empresas clientes deste escritório.{% endif %}</p>
+          <p class="page-lead">{% if show_office %}Consulte e gerencie as empresas clientes vinculadas aos escritórios.{% elif is_team_scoped %}Consulte as empresas atribuídas às suas equipes de atendimento.{% else %}Cadastre e consulte as empresas clientes deste escritório.{% endif %}</p>
         </div>
         {% if can_manage %}<a class="button button-primary" href="{% url 'company_create' %}">Cadastrar empresa</a>{% endif %}
       </section>

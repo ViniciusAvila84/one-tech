@@ -1,0 +1,48 @@
+{% extends "core/base.html" %}
+
+{% block title %}{% if is_editing %}Gerenciar equipe{% else %}Criar equipe{% endif %} | Conecta{% endblock %}
+{% block body_class %}app-page{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  {% include "core/partials/sidebar.html" %}
+  <main class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb"><a href="{% url 'team_list' %}">Equipes</a><span aria-hidden="true">/</span><strong>{% if is_editing %}Gerenciar{% else %}Criar{% endif %}</strong></div>
+      {% include "core/partials/account_menu.html" %}
+    </header>
+    <div class="dashboard-content company-page-content">
+      <section class="welcome-row">
+        <div>
+          <span class="eyebrow">ATENDIMENTO</span>
+          <h1>{% if is_editing %}Gerenciar equipe{% else %}Criar equipe{% endif %}</h1>
+          <p class="page-lead">A equipe concede acesso somente às empresas a ela atribuídas, dentro do escritório.</p>
+        </div>
+        <a class="button button-quiet" href="{% url 'team_list' %}">Voltar para equipes</a>
+      </section>
+      <section class="panel company-form-panel">
+        {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <form method="post" class="user-form">
+          {% csrf_token %}
+          <div class="company-form-grid">
+            {% for field in form %}
+              <div class="field{% if field.name == 'members' or field.name == 'companies' or field.name == 'user_log' %} field-full{% endif %}">
+                <div class="field-label-row">{{ field.label_tag }}{% if field.field.required %}<span class="required-indicator">Obrigatório</span>{% endif %}</div>
+                {{ field }}
+                {% for error in field.errors %}<span class="field-error" role="alert">{{ error }}</span>{% endfor %}
+                {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}
+                {% if field.name == 'members' %}<small class="field-help">Selecione somente Gestores e Analistas do escritório. Acesso aos dados é liberado pelas equipes selecionadas.</small>{% endif %}
+                {% if field.name == 'companies' %}<small class="field-help">Uma empresa pode ser atendida por equipes de vários segmentos.</small>{% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          <div class="company-form-actions">
+            <a class="button button-quiet" href="{% url 'team_list' %}">Cancelar</a>
+            <button class="button button-primary" type="submit">{% if is_editing %}Salvar equipe{% else %}Criar equipe{% endif %}</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

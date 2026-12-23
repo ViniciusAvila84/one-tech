@@ -5,6 +5,7 @@ from django.db.models import Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 
+from ..access import visible_companies
 from ..models import Company, Office, User
 from .permissions import _has_global_access
 
@@ -30,13 +31,7 @@ def _private_file_response(file_field):
 
 @login_required
 def company_logo(request, pk):
-    companies = Company.objects.all()
-    if not _has_global_access(request.user):
-        if not request.user.office_id:
-            raise Http404
-        companies = companies.filter(office_id=request.user.office_id)
-
-    company = get_object_or_404(companies, pk=pk)
+    company = get_object_or_404(visible_companies(request.user), pk=pk)
     return _private_file_response(company.logo)
 
 

@@ -1,0 +1,52 @@
+{% extends "core/base.html" %}
+
+{% block title %}Equipes | Conecta{% endblock %}
+{% block body_class %}app-page{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  {% include "core/partials/sidebar.html" %}
+  <main class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb"><span>Configurações</span><span aria-hidden="true">/</span><strong>Equipes</strong></div>
+      {% include "core/partials/account_menu.html" %}
+    </header>
+    <div class="dashboard-content company-page-content">
+      <section class="welcome-row">
+        <div>
+          <span class="eyebrow">ATENDIMENTO</span>
+          <h1>Equipes</h1>
+          <p class="page-lead">Organize Gestores, Analistas e empresas por segmento de atendimento.</p>
+        </div>
+        {% if can_create %}<a class="button button-primary" href="{% url 'team_create' %}">Criar equipe</a>{% endif %}
+      </section>
+      {% for message in messages %}<div class="notice notice-success" role="status">{{ message }}</div>{% endfor %}
+      {% if teams %}
+        <section class="company-list" aria-label="Equipes de atendimento">
+          {% for team in teams %}
+            <article class="panel company-card">
+              <div class="company-card-heading">
+                <div class="company-card-name">
+                  <h2>{{ team.name }}</h2>
+                  <p>{{ team.get_segment_display }}{% if show_office %} · {{ team.office.name }}{% endif %}</p>
+                </div>
+                <a class="button button-quiet company-edit-button" href="{% url 'team_update' team.pk %}">Gerenciar</a>
+              </div>
+              <div class="company-card-details">
+                <span><strong>Integrantes</strong>{{ team.members.count }}</span>
+                <span><strong>Empresas atendidas</strong>{{ team.companies.count }}</span>
+              </div>
+            </article>
+          {% endfor %}
+        </section>
+      {% else %}
+        <section class="panel company-empty-state">
+          <strong>Nenhuma equipe disponível</strong>
+          <p>{% if can_create %}Crie uma equipe e associe integrantes e empresas para liberar o acesso por segmento.{% else %}Peça ao Administrador do escritório para incluir você em uma equipe; depois disso, poderá gerenciar equipes do mesmo segmento.{% endif %}</p>
+          {% if can_create %}<a class="button button-primary" href="{% url 'team_create' %}">Criar equipe</a>{% endif %}
+        </section>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}
