@@ -128,6 +128,21 @@ class User(AbstractUser):
             raise ValidationError(
                 {"company": "Somente contatos podem ser vinculados a uma empresa."}
             )
+        if not self._state.adding and self.pk:
+            existing = type(self).objects.filter(pk=self.pk).values(
+                "office_id", "role"
+            ).first()
+            if (
+                existing
+                and self.team_memberships.exists()
+                and (
+                    existing["office_id"] != self.office_id
+                    or self.role not in {self.Role.MANAGER, self.Role.ANALYST}
+                )
+            ):
+                raise ValidationError(
+                    "Remova o usuário das equipes antes de alterar seu escritório ou perfil."
+                )
 
     def save(self, *args, **kwargs):
         update_fields = kwargs.get("update_fields")
@@ -174,6 +189,24 @@ class User(AbstractUser):
             {"office", "office_id"} & update_fields
         )
         with transaction.atomic(using=using):
+            if not self._state.adding and self.pk:
+                previous_membership_state = (
+                    type(self).objects.using(using)
+                    .filter(pk=self.pk)
+                    .values("office_id", "role")
+                    .first()
+                )
+                if (
+                    previous_membership_state
+                    and self.team_memberships.using(using).exists()
+                    and (
+                        previous_membership_state["office_id"] != self.office_id
+                        or self.role not in {self.Role.MANAGER, self.Role.ANALYST}
+                    )
+                ):
+                    raise ValidationError(
+                        "Remova o usuário das equipes antes de alterar seu escritório ou perfil."
+                    )
             if self.role == self.Role.CONTACT and self.company_id:
                 from .company import Company
 
@@ -212,3 +245,15 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.get_full_name() or self.username
+
+    @property
+    def has_fiscal_team_access(self):
+        return self.team_memberships.filter(team__segment="fiscal").exists()
+
+    @property
+    def has_accounting_team_access(self):
+        return self.team_memberships.filter(team__segment="accounting").exists()
+
+    @property
+    def has_personnel_team_access(self):
+        return self.team_memberships.filter(team__segment="personnel").exists()

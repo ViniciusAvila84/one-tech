@@ -17,7 +17,7 @@
       <span>Painel</span>
     </a>
 
-    {% if request.user.role == 'super_admin' or request.user.role == 'consultant' or request.user.office.fiscal_enabled %}
+    {% if request.user.role == 'super_admin' or request.user.role == 'consultant' or request.user.role == 'admin' and request.user.office.fiscal_enabled or request.user.role == 'manager' and request.user.office.fiscal_enabled and request.user.has_fiscal_team_access or request.user.role == 'analyst' and request.user.office.fiscal_enabled and request.user.has_fiscal_team_access %}
     <details class="nav-group">
       <summary class="nav-item nav-group-summary">
         <span class="nav-icon" aria-hidden="true">▤</span>
@@ -30,7 +30,7 @@
     </details>
     {% endif %}
 
-    {% if request.user.role == 'super_admin' or request.user.role == 'consultant' or request.user.office.accounting_enabled %}
+    {% if request.user.role == 'super_admin' or request.user.role == 'consultant' or request.user.role == 'admin' and request.user.office.accounting_enabled or request.user.role == 'manager' and request.user.office.accounting_enabled and request.user.has_accounting_team_access or request.user.role == 'analyst' and request.user.office.accounting_enabled and request.user.has_accounting_team_access %}
     <details class="nav-group">
       <summary class="nav-item nav-group-summary">
         <span class="nav-icon" aria-hidden="true">♙</span>
@@ -43,7 +43,7 @@
     </details>
     {% endif %}
 
-    {% if request.user.role == 'super_admin' or request.user.role == 'consultant' or request.user.office.personnel_enabled %}
+    {% if request.user.role == 'super_admin' or request.user.role == 'consultant' or request.user.role == 'admin' and request.user.office.personnel_enabled or request.user.role == 'manager' and request.user.office.personnel_enabled and request.user.has_personnel_team_access or request.user.role == 'analyst' and request.user.office.personnel_enabled and request.user.has_personnel_team_access %}
     <details class="nav-group">
       <summary class="nav-item nav-group-summary">
         <span class="nav-icon" aria-hidden="true">◎</span>
@@ -56,16 +56,23 @@
     </details>
     {% endif %}
 
-    {% if request.user.role == 'manager' %}
+    {% if request.user.role == 'manager' or request.user.role == 'analyst' %}
       <a class="nav-item{% if request.resolver_match.url_name == 'company_list' or request.resolver_match.url_name == 'company_detail' %} nav-item-active{% endif %}" href="{% url 'company_list' %}">
         <span class="nav-icon" aria-hidden="true">▤</span>
         <span>Empresas</span>
       </a>
     {% endif %}
 
+    {% if request.user.role == 'manager' %}
+      <a class="nav-item{% if request.resolver_match.url_name == 'team_list' or request.resolver_match.url_name == 'team_create' or request.resolver_match.url_name == 'team_update' %} nav-item-active{% endif %}" href="{% url 'team_list' %}">
+        <span class="nav-icon" aria-hidden="true">♙</span>
+        <span>Equipes</span>
+      </a>
+    {% endif %}
+
     {% if request.user.role == 'super_admin' or request.user.role == 'consultant' or request.user.role == 'admin' %}
-      <details class="nav-group"{% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' or request.resolver_match.url_name == 'office_list' or request.resolver_match.url_name == 'office_create' or request.resolver_match.url_name == 'office_update' or request.resolver_match.url_name == 'company_list' or request.resolver_match.url_name == 'company_create' or request.resolver_match.url_name == 'company_update' or request.resolver_match.url_name == 'status_list' or request.resolver_match.url_name == 'status_create' or request.resolver_match.url_name == 'status_update' or request.resolver_match.url_name == 'system_log_list' %} open{% endif %}>
-        <summary class="nav-item nav-group-summary{% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' or request.resolver_match.url_name == 'office_list' or request.resolver_match.url_name == 'office_create' or request.resolver_match.url_name == 'office_update' or request.resolver_match.url_name == 'company_list' or request.resolver_match.url_name == 'company_create' or request.resolver_match.url_name == 'company_update' or request.resolver_match.url_name == 'status_list' or request.resolver_match.url_name == 'status_create' or request.resolver_match.url_name == 'status_update' or request.resolver_match.url_name == 'system_log_list' %} nav-item-active{% endif %}">
+      <details class="nav-group"{% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' or request.resolver_match.url_name == 'office_list' or request.resolver_match.url_name == 'office_create' or request.resolver_match.url_name == 'office_update' or request.resolver_match.url_name == 'company_list' or request.resolver_match.url_name == 'company_create' or request.resolver_match.url_name == 'company_update' or request.resolver_match.url_name == 'status_list' or request.resolver_match.url_name == 'status_create' or request.resolver_match.url_name == 'status_update' or request.resolver_match.url_name == 'system_log_list' or request.resolver_match.url_name == 'team_list' or request.resolver_match.url_name == 'team_create' or request.resolver_match.url_name == 'team_update' %} open{% endif %}>
+        <summary class="nav-item nav-group-summary{% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_update' or request.resolver_match.url_name == 'office_list' or request.resolver_match.url_name == 'office_create' or request.resolver_match.url_name == 'office_update' or request.resolver_match.url_name == 'company_list' or request.resolver_match.url_name == 'company_create' or request.resolver_match.url_name == 'company_update' or request.resolver_match.url_name == 'status_list' or request.resolver_match.url_name == 'status_create' or request.resolver_match.url_name == 'status_update' or request.resolver_match.url_name == 'system_log_list' or request.resolver_match.url_name == 'team_list' or request.resolver_match.url_name == 'team_create' or request.resolver_match.url_name == 'team_update' %} nav-item-active{% endif %}">
           <span class="nav-icon" aria-hidden="true">⚙</span>
           <span>Configurações</span>
           <span class="nav-group-chevron" aria-hidden="true">⌄</span>
@@ -81,6 +88,9 @@
           {% endif %}
           <a class="nav-subitem{% if request.resolver_match.url_name == 'company_list' or request.resolver_match.url_name == 'company_create' or request.resolver_match.url_name == 'company_update' %} nav-subitem-active{% endif %}" href="{% url 'company_list' %}"{% if request.resolver_match.url_name == 'company_list' or request.resolver_match.url_name == 'company_create' or request.resolver_match.url_name == 'company_update' %} aria-current="page"{% endif %}>
             Empresas
+          </a>
+          <a class="nav-subitem{% if request.resolver_match.url_name == 'team_list' or request.resolver_match.url_name == 'team_create' or request.resolver_match.url_name == 'team_update' %} nav-subitem-active{% endif %}" href="{% url 'team_list' %}"{% if request.resolver_match.url_name == 'team_list' or request.resolver_match.url_name == 'team_create' or request.resolver_match.url_name == 'team_update' %} aria-current="page"{% endif %}>
+            Equipes
           </a>
           {% if request.user.role == 'super_admin' or request.user.role == 'consultant' %}
             <a class="nav-subitem{% if request.resolver_match.url_name == 'status_list' or request.resolver_match.url_name == 'status_create' or request.resolver_match.url_name == 'status_update' %} nav-subitem-active{% endif %}" href="{% url 'status_list' %}"{% if request.resolver_match.url_name == 'status_list' or request.resolver_match.url_name == 'status_create' or request.resolver_match.url_name == 'status_update' %} aria-current="page"{% endif %}>

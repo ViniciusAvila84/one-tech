@@ -158,6 +158,18 @@ class UserManagementFormMixin:
         role = cleaned_data.get("role")
         office = cleaned_data.get("office")
         company = cleaned_data.get("company")
+        if (
+            self.instance.pk
+            and self.instance.team_memberships.exists()
+            and (
+                office != self.instance.office
+                or role not in {User.Role.MANAGER, User.Role.ANALYST}
+            )
+        ):
+            self.add_error(
+                "role",
+                "Remova o usuário das equipes antes de alterar seu escritório ou perfil.",
+            )
         if role == User.Role.CONSULTANT and office:
             self.add_error(
                 "office",

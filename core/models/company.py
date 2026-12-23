@@ -68,10 +68,15 @@ class Company(models.Model):
             previous_office = type(self).objects.filter(pk=self.pk).values_list(
                 "office_id", flat=True
             ).first()
-            if previous_office != self.office_id and self.contacts.exists():
-                raise ValidationError(
-                    {"office": "Não é possível transferir uma empresa com contatos vinculados."}
-                )
+            if previous_office != self.office_id:
+                if self.contacts.exists():
+                    raise ValidationError(
+                        {"office": "Não é possível transferir uma empresa com contatos vinculados."}
+                    )
+                if self.team_assignments.exists():
+                    raise ValidationError(
+                        {"office": "Remova a empresa das equipes antes de transferi-la."}
+                    )
 
     def save(self, *args, **kwargs):
         update_fields = kwargs.get("update_fields")
@@ -90,6 +95,10 @@ class Company(models.Model):
                     if self.contacts.using(using).exists():
                         raise ValidationError(
                             {"office": "Não é possível transferir uma empresa com contatos vinculados."}
+                        )
+                    if self.team_assignments.using(using).exists():
+                        raise ValidationError(
+                            {"office": "Remova a empresa das equipes antes de transferi-la."}
                         )
                     old_name = previous["logo"]
                     if old_name and old_name == self.logo.name:

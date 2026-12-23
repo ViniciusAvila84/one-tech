@@ -29,7 +29,15 @@ from django.utils.http import urlsafe_base64_encode
 from PIL import Image
 
 from .middleware import SystemAuditMiddleware
-from .models import Company, Office, Status, SystemLog
+from .models import (
+    Company,
+    Office,
+    ServiceTeam,
+    ServiceTeamCompany,
+    ServiceTeamMembership,
+    Status,
+    SystemLog,
+)
 from .views.system_logs import system_log_export
 
 
@@ -280,6 +288,13 @@ class AuthenticationTests(TestCase):
 
     def test_sidebar_displays_planned_menus_without_links(self):
         user = create_test_user(username="menu-user", password="safe-password-2026")
+        for segment, _ in ServiceTeam.Segment.choices:
+            team = ServiceTeam.objects.create(
+                office=user.office,
+                name=f"Equipe {segment}",
+                segment=segment,
+            )
+            team.members.add(user)
         self.client.force_login(user)
 
         response = self.client.get(reverse("home"))
@@ -310,6 +325,13 @@ class AuthenticationTests(TestCase):
             )
             for role in (User.Role.ADMIN, User.Role.ANALYST)
         ]
+        for segment, _ in ServiceTeam.Segment.choices:
+            team = ServiceTeam.objects.create(
+                office=office,
+                name=f"Equipe {segment}",
+                segment=segment,
+            )
+            team.members.add(users[1])
         departments = (
             ("fiscal_enabled", "Fiscal"),
             ("accounting_enabled", "Contábil"),
@@ -1065,9 +1087,8 @@ class ClientCompanyManagementTests(TestCase):
         )
         self.client.force_login(analyst)
 
-        for route_name in ("company_list", "company_create"):
-            with self.subTest(route_name=route_name):
-                self.assertEqual(self.client.get(reverse(route_name)).status_code, 403)
+        self.assertEqual(self.client.get(reverse("company_list")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("company_create")).status_code, 403)
 
 
 class PrivateFileAccessTests(TestCase):
@@ -1202,6 +1223,13 @@ class PrivateFileAccessTests(TestCase):
                     self._uploaded_png("logo.png"),
                     save=True,
                 )
+                team = ServiceTeam.objects.create(
+                    office=self.office,
+                    name="Equipe Fiscal",
+                    segment=ServiceTeam.Segment.FISCAL,
+                )
+                team.members.add(self.company_user)
+                team.companies.add(company)
 
                 self.client.force_login(self.other_company_user)
                 response = self.client.get(
@@ -2285,6 +2313,11 @@ class NewRoleTests(TestCase):
         )
         self.company.street = "Rua de consulta"
         self.company.save()
+        team = ServiceTeam.objects.create(
+            office=self.office, name="Fiscal", segment=ServiceTeam.Segment.FISCAL
+        )
+        team.members.add(manager)
+        team.companies.add(self.company)
         self.client.force_login(manager)
         response = self.client.get(reverse("company_list"))
         self.assertContains(response, self.company.name)
@@ -2407,3 +2440,192 @@ class NewRoleTests(TestCase):
         self.assertTrue(SystemLog.objects.filter(
             system_log=f"Reset user password + {manager.pk}", office=self.office
         ).exists())
+
+
+class ServiceTeamManagementTests(TestCase):
+    def setUp(self):
+        self.office = Office.objects.create(name="Escritório Equipes")
+        self.other_office = Office.objects.create(name="Outro Escritório")
+        self.admin = create_test_user(
+            username="team-admin", password="safe-password-2026",
+            office=self.office, role=User.Role.ADMIN,
+        )
+        self.manager = create_test_user(
+            username="team-manager", password="safe-password-2026",
+            office=self.office, role=User.Role.MANAGER,
+        )
+        self.analyst = create_test_user(
+            username="team-analyst", password="safe-password-2026",
+            office=self.office, role=User.Role.ANALYST,
+        )
+        self.other_analyst = create_test_user(
+            username="other-team-analyst", password="safe-password-2026",
+            office=self.office, role=User.Role.ANALYST,
+        )
+        self.company = Company.objects.create(
+            office=self.office, name="Empresa da equipe", street="Rua A"
+        )
+        self.other_company = Company.objects.create(
+            office=self.office, name="Empresa de outra equipe"
+        )
+        self.foreign_company = Company.objects.create(
+            office=self.other_office, name="Empresa de outro escritório"
+        )
+        self.fiscal = ServiceTeam.objects.create(
+            office=self.office, name="Fiscal Principal",
+            segment=ServiceTeam.Segment.FISCAL,
+        )
+        self.fiscal.members.add(self.manager, self.analyst)
+        self.fiscal.companies.add(self.company)
+        self.accounting = ServiceTeam.objects.create(
+            office=self.office, name="Contábil",
+            segment=ServiceTeam.Segment.ACCOUNTING,
+        )
+        self.accounting.members.add(self.other_analyst)
+        self.accounting.companies.add(self.other_company)
+
+    def team_data(self, name, **extra):
+        data = {
+            "office": str(self.office.pk),
+            "name": name,
+            "segment": ServiceTeam.Segment.FISCAL,
+            "members": [str(self.manager.pk), str(self.analyst.pk)],
+            "companies": [str(self.company.pk)],
+            "user_log": "Distribuição da equipe",
+        }
+        data.update(extra)
+        return data
+
+    def test_gestores_and_analysts_only_see_companies_assigned_to_their_teams(self):
+        for user in (self.manager, self.analyst):
+            self.client.force_login(user)
+            response = self.client.get(reverse("company_list"))
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, self.company.name)
+            self.assertNotContains(response, self.other_company.name)
+            self.assertNotContains(response, self.foreign_company.name)
+            self.assertEqual(
+                self.client.get(reverse("company_detail", args=[self.company.pk])).status_code,
+                200,
+            )
+            self.assertEqual(
+                self.client.get(reverse("company_detail", args=[self.other_company.pk])).status_code,
+                404,
+            )
+            self.assertEqual(
+                self.client.get(reverse("company_logo", args=[self.other_company.pk])).status_code,
+                404,
+            )
+
+    def test_office_admin_can_create_and_audit_a_multi_segment_team(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            reverse("team_create"),
+            self.team_data(
+                "Atendimento Fiscal e Pessoal",
+                segment=ServiceTeam.Segment.PERSONNEL,
+                members=[str(self.manager.pk), str(self.analyst.pk)],
+                companies=[str(self.company.pk), str(self.other_company.pk)],
+            ),
+        )
+        self.assertRedirects(response, reverse("team_list"), fetch_redirect_response=False)
+        team = ServiceTeam.objects.get(name="Atendimento Fiscal e Pessoal")
+        self.assertEqual(team.segment, ServiceTeam.Segment.PERSONNEL)
+        self.assertSetEqual(set(team.members.values_list("pk", flat=True)), {
+            self.manager.pk, self.analyst.pk
+        })
+        self.assertSetEqual(set(team.companies.values_list("pk", flat=True)), {
+            self.company.pk, self.other_company.pk
+        })
+        self.assertTrue(SystemLog.objects.filter(
+            actor_id=str(self.admin.pk),
+            system_log=f"Create service team + {team.pk}",
+            office=self.office,
+            user_log="Distribuição da equipe",
+        ).exists())
+
+    def test_manager_can_manage_only_teams_in_their_segments_and_must_remain_member(self):
+        self.client.force_login(self.manager)
+        response = self.client.get(reverse("team_list"))
+        self.assertContains(response, self.fiscal.name)
+        self.assertNotContains(response, self.accounting.name)
+        self.assertEqual(
+            self.client.get(reverse("team_update", args=[self.accounting.pk])).status_code,
+            404,
+        )
+        response = self.client.post(
+            reverse("team_create"),
+            self.team_data(
+                "Manager Attempts Accounting",
+                segment=ServiceTeam.Segment.ACCOUNTING,
+            ),
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("segment", response.context["form"].errors)
+        response = self.client.post(
+            reverse("team_update", args=[self.fiscal.pk]),
+            self.team_data(
+                self.fiscal.name,
+                members=[str(self.analyst.pk)],
+            ),
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("members", response.context["form"].errors)
+        self.fiscal.refresh_from_db()
+        self.assertTrue(self.fiscal.members.filter(pk=self.manager.pk).exists())
+
+    def test_manager_cannot_assign_company_outside_visible_set_or_other_office(self):
+        self.client.force_login(self.manager)
+        for company in (self.other_company, self.foreign_company):
+            response = self.client.post(
+                reverse("team_create"),
+                self.team_data("Invalid assignment", companies=[str(company.pk)]),
+            )
+            self.assertEqual(response.status_code, 200)
+            self.assertIn("companies", response.context["form"].errors)
+            self.assertFalse(ServiceTeam.objects.filter(name="Invalid assignment").exists())
+
+    def test_analyst_cannot_manage_teams_and_cannot_access_unassigned_companies(self):
+        self.client.force_login(self.analyst)
+        self.assertEqual(self.client.get(reverse("team_list")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("team_create")).status_code, 403)
+        self.assertEqual(
+            self.client.get(reverse("company_detail", args=[self.other_company.pk])).status_code,
+            404,
+        )
+
+    def test_cross_office_team_relations_are_rejected_and_company_transfer_is_blocked(self):
+        with self.assertRaises(ValidationError):
+            ServiceTeamMembership(
+                team=self.fiscal, user=create_test_user(
+                    username="foreign-team-user", password="safe-password-2026",
+                    office=self.other_office, role=User.Role.ANALYST,
+                )
+            ).full_clean()
+        with self.assertRaises(ValidationError):
+            ServiceTeamCompany(team=self.fiscal, company=self.foreign_company).full_clean()
+
+        self.company.office = self.other_office
+        with self.assertRaises(ValidationError):
+            self.company.save()
+        self.company.refresh_from_db()
+        self.assertEqual(self.company.office_id, self.office.pk)
+
+    def test_user_cannot_change_office_or_role_while_assigned_to_a_team(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            reverse("user_update", args=[self.manager.pk]),
+            {
+                "username": self.manager.username,
+                "first_name": self.manager.first_name,
+                "last_name": self.manager.last_name,
+                "email": self.manager.email,
+                "office": str(self.office.pk),
+                "role": User.Role.ADMIN,
+                "status": str(self.manager.status_id),
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("role", response.context["form"].errors)
+        self.manager.refresh_from_db()
+        self.assertEqual(self.manager.role, User.Role.MANAGER)

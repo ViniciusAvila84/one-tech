@@ -1,21 +1,30 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 
 from ..audit import record_system_log
 from ..forms.companies import CompanyFilterForm, CompanyForm
+from ..access import visible_companies
 from ..models import Company, User
 from .permissions import _has_global_access
 
 
 def _companies_for_user(user):
-    companies = Company.objects.select_related("office", "status")
-    if _has_global_access(user):
-        return companies
-    if user.role in {User.Role.ADMIN, User.Role.MANAGER} and user.office_id:
-        return companies.filter(office_id=user.office_id)
-    return None
+    if user.role not in {
+        User.Role.SUPER_ADMIN,
+        User.Role.CONSULTANT,
+        User.Role.ADMIN,
+        User.Role.MANAGER,
+        User.Role.ANALYST,
+    }:
+        return None
+    if user.role not in {User.Role.SUPER_ADMIN, User.Role.CONSULTANT} and not user.office_id:
+        return None
+    return visible_companies(user).annotate(
+        team_count=Count("service_teams", distinct=True)
+    )
 
 
 @login_required
@@ -67,7 +76,12 @@ def company_list(request):
             "filter_form": filter_form,
             "filters_active": filters_active,
             "show_office": global_access,
-            "can_manage": request.user.role != User.Role.MANAGER,
+            "can_manage": request.user.role in {
+                User.Role.SUPER_ADMIN, User.Role.CONSULTANT, User.Role.ADMIN
+            },
+            "is_team_scoped": request.user.role in {
+                User.Role.MANAGER, User.Role.ANALYST
+            },
         },
     )
 
