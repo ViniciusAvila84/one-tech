@@ -2517,6 +2517,26 @@ class ServiceTeamManagementTests(TestCase):
                 404,
             )
 
+    def test_analyst_only_sees_companies_from_their_segment_team(self):
+        self.client.force_login(self.other_analyst)
+        response = self.client.get(reverse("company_list"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.other_company.name)
+        self.assertNotContains(response, self.company.name)
+        self.assertNotContains(response, self.foreign_company.name)
+        self.assertEqual(
+            self.client.get(
+                reverse("company_detail", args=[self.other_company.pk])
+            ).status_code,
+            200,
+        )
+        self.assertEqual(
+            self.client.get(
+                reverse("company_detail", args=[self.company.pk])
+            ).status_code,
+            404,
+        )
+
     def test_office_admin_can_create_and_audit_a_multi_segment_team(self):
         self.client.force_login(self.admin)
         response = self.client.post(
