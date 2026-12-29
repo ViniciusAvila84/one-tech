@@ -26,14 +26,33 @@
           {% csrf_token %}
           <div class="company-form-grid">
             {% for field in form %}
-              <div class="field{% if field.name == 'members' or field.name == 'companies' or field.name == 'user_log' %} field-full{% endif %}">
+              {% if field.name == 'members' or field.name == 'companies' %}
+              <fieldset class="field-full">
+                <legend class="field-label">{{ field.label }}</legend>
+                {% if field.name == 'members' %}
+                <p class="field-help">Marque os Gestores e Analistas que fazem parte da equipe. O acesso às empresas é liberado pelas equipes selecionadas.</p>
+                {% else %}
+                <p class="field-help">Marque as empresas atendidas por esta equipe. Uma empresa pode ser atendida por equipes de vários segmentos.</p>
+                {% endif %}
+                {% for choice in field %}
+                  <div>{{ choice }}</div>
+                {% empty %}
+                  {% if field.name == 'members' %}
+                    <p class="field-help">Nenhum Gestor ou Analista disponível.</p>
+                  {% else %}
+                    <p class="field-help">Nenhuma empresa disponível.</p>
+                  {% endif %}
+                {% endfor %}
+                {% for error in field.errors %}<span class="field-error" role="alert">{{ error }}</span>{% endfor %}
+              </fieldset>
+              {% else %}
+              <div class="field{% if field.name == 'user_log' %} field-full{% endif %}">
                 <div class="field-label-row">{{ field.label_tag }}{% if field.field.required %}<span class="required-indicator">Obrigatório</span>{% endif %}</div>
                 {{ field }}
                 {% for error in field.errors %}<span class="field-error" role="alert">{{ error }}</span>{% endfor %}
                 {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}
-                {% if field.name == 'members' %}<small class="field-help">Selecione somente Gestores e Analistas do escritório. Acesso aos dados é liberado pelas equipes selecionadas.</small>{% endif %}
-                {% if field.name == 'companies' %}<small class="field-help">Uma empresa pode ser atendida por equipes de vários segmentos.</small>{% endif %}
               </div>
+              {% endif %}
             {% endfor %}
           </div>
           <div class="company-form-actions">

@@ -2564,6 +2564,103 @@ class ServiceTeamManagementTests(TestCase):
             user_log="Distribuição da equipe",
         ).exists())
 
+    def test_admin_can_check_and_uncheck_team_members(self):
+        self.client.force_login(self.admin)
+        url = reverse("team_update", args=[self.fiscal.pk])
+        response = self.client.get(url)
+        self.assertContains(response, 'type="checkbox" name="members"', count=3)
+        choices = {
+            str(choice.data["value"]): choice.data["selected"]
+            for choice in response.context["form"]["members"]
+        }
+        self.assertTrue(choices[str(self.analyst.pk)])
+        self.assertFalse(choices[str(self.other_analyst.pk)])
+
+        response = self.client.post(
+            url,
+            self.team_data(
+                self.fiscal.name,
+                members=[str(self.manager.pk), str(self.other_analyst.pk)],
+            ),
+        )
+        self.assertRedirects(response, reverse("team_list"), fetch_redirect_response=False)
+        self.assertSetEqual(
+            set(self.fiscal.members.values_list("pk", flat=True)),
+            {self.manager.pk, self.other_analyst.pk},
+        )
+        response = self.client.get(url)
+        choices = {
+            str(choice.data["value"]): choice.data["selected"]
+            for choice in response.context["form"]["members"]
+        }
+        self.assertFalse(choices[str(self.analyst.pk)])
+        self.assertTrue(choices[str(self.other_analyst.pk)])
+        self.client.force_login(self.analyst)
+        self.assertEqual(
+            self.client.get(reverse("company_detail", args=[self.company.pk])).status_code,
+            404,
+        )
+        self.client.force_login(self.other_analyst)
+        self.assertEqual(
+            self.client.get(reverse("company_detail", args=[self.company.pk])).status_code,
+            200,
+        )
+
+    def test_admin_can_check_and_uncheck_team_companies(self):
+        self.client.force_login(self.admin)
+        url = reverse("team_update", args=[self.fiscal.pk])
+        response = self.client.get(url)
+        self.assertContains(response, 'type="checkbox" name="companies"', count=2)
+        choices = {
+            str(choice.data["value"]): choice.data["selected"]
+            for choice in response.context["form"]["companies"]
+        }
+        self.assertTrue(choices[str(self.company.pk)])
+        self.assertFalse(choices[str(self.other_company.pk)])
+        self.assertNotIn(str(self.foreign_company.pk), choices)
+
+        response = self.client.post(
+            url,
+            self.team_data(self.fiscal.name, companies=[str(self.other_company.pk)]),
+        )
+        self.assertRedirects(response, reverse("team_list"), fetch_redirect_response=False)
+        self.assertSetEqual(
+            set(self.fiscal.companies.values_list("pk", flat=True)),
+            {self.other_company.pk},
+        )
+        response = self.client.get(url)
+        choices = {
+            str(choice.data["value"]): choice.data["selected"]
+            for choice in response.context["form"]["companies"]
+        }
+        self.assertFalse(choices[str(self.company.pk)])
+        self.assertTrue(choices[str(self.other_company.pk)])
+        self.client.force_login(self.analyst)
+        self.assertEqual(
+            self.client.get(reverse("company_detail", args=[self.company.pk])).status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.get(reverse("company_detail", args=[self.other_company.pk])).status_code,
+            200,
+        )
+
+        self.client.force_login(self.admin)
+        data = self.team_data(self.fiscal.name)
+        del data["companies"]
+        response = self.client.post(url, data)
+        self.assertRedirects(response, reverse("team_list"), fetch_redirect_response=False)
+        self.assertFalse(self.fiscal.companies.exists())
+
+    def test_manager_cannot_remove_all_members_from_their_team(self):
+        self.client.force_login(self.manager)
+        data = self.team_data(self.fiscal.name)
+        del data["members"]
+        response = self.client.post(reverse("team_update", args=[self.fiscal.pk]), data)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("members", response.context["form"].errors)
+        self.assertTrue(self.fiscal.members.filter(pk=self.manager.pk).exists())
+
     def test_manager_can_manage_only_teams_in_their_segments_and_must_remain_member(self):
         self.client.force_login(self.manager)
         response = self.client.get(reverse("team_list"))
