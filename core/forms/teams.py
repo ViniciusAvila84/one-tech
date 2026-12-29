@@ -13,13 +13,13 @@ class ServiceTeamForm(forms.ModelForm):
         queryset=User.objects.none(),
         required=False,
         label="Gestores e Analistas",
-        widget=forms.SelectMultiple(attrs={"size": 8}),
+        widget=forms.CheckboxSelectMultiple,
     )
     companies = forms.ModelMultipleChoiceField(
         queryset=Company.objects.none(),
         required=False,
         label="Empresas atendidas",
-        widget=forms.SelectMultiple(attrs={"size": 8}),
+        widget=forms.CheckboxSelectMultiple,
     )
     user_log = forms.CharField(
         required=False,
@@ -92,7 +92,8 @@ class ServiceTeamForm(forms.ModelForm):
                 self.fields["members"].initial = [actor.pk]
 
         for field in self.fields.values():
-            field.widget.attrs["class"] = "form-control"
+            if not isinstance(field.widget, forms.CheckboxSelectMultiple):
+                field.widget.attrs["class"] = "form-control"
 
     def clean(self):
         cleaned_data = super().clean()
@@ -110,7 +111,7 @@ class ServiceTeamForm(forms.ModelForm):
             allowed_segments = set(manageable_segments(self.actor))
             if segment not in allowed_segments:
                 self.add_error("segment", "Você só pode gerenciar equipes dos seus segmentos.")
-            if members and not members.filter(pk=self.actor.pk).exists():
+            if members is not None and not members.filter(pk=self.actor.pk).exists():
                 self.add_error(
                     "members",
                     "O Gestor deve permanecer integrante das equipes que administra.",
